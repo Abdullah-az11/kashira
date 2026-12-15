@@ -58,7 +58,31 @@ h1{font-size:clamp(40px,9vw,72px);line-height:1;margin:0;font-weight:800;color:v
 .backs{display:inline-flex;padding-inline-start:6px;align-items:center;gap:4px}
 .backs i{width:12px;height:17px;border-radius:2px;background:repeating-linear-gradient(45deg,#0d3b2e 0 2px,#15513f 2px 4px);border:1px solid var(--gold);margin-inline-start:-6px}
 .bankA{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:#ffe08a;font-size:15px}
-.bankA i.cn{width:16px;height:16px;border-radius:50%;background:#e8c65c;border:2px solid #8a6d12;display:inline-block}
+.rs{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.12em;flex:none}
+.bankA{background:#00000040;border-radius:12px;padding:1px 8px}
+.hcnt{display:inline-flex;align-items:center;gap:5px;background:#00000040;border-radius:12px;padding:2px 8px 2px 6px}
+.hcnt .hb{position:relative;width:26px;height:24px;display:inline-block}
+.hcnt .hb i{position:absolute;bottom:0;width:14px;height:20px;border-radius:3px;background:repeating-linear-gradient(45deg,#0d3b2e 0 2px,#15513f 2px 4px);border:1.5px solid var(--gold);transform-origin:50% 100%}
+.hcnt .hb i:nth-child(1){left:2px;transform:rotate(-16deg)}.hcnt .hb i:nth-child(2){left:6px}.hcnt .hb i:nth-child(3){left:10px;transform:rotate(16deg)}
+.hcnt b{font-size:16px;color:#fff;min-width:12px;text-align:center}
+.tmr{position:relative;width:40px;height:40px;display:grid;place-items:center;flex:none}
+.tmr svg{position:absolute;inset:0;transform:rotate(-90deg)}.tmr circle{fill:#00000055;stroke:#ffffff25;stroke-width:3.5}.tmr .fg{fill:none;stroke:var(--gold);stroke-linecap:round;transition:stroke-dasharray .2s linear}
+.tmr b{position:relative;font-size:15px}.tmr.low .fg{stroke:#ef5350}.tmr.low.mine b{color:#ff8a80;animation:pulse .5s infinite alternate}.tmr.paused{opacity:.55}
+@keyframes pulse{to{transform:scale(1.25)}}
+.flip{width:108px;height:158px;position:relative;transform-style:preserve-3d}.flip>div{position:absolute;inset:0;backface-visibility:hidden}.flip .bk{transform:rotateY(180deg);border-radius:12px;background:radial-gradient(circle,#0d3b2e 0 22px,var(--gold) 23px 26px,transparent 27px),repeating-linear-gradient(45deg,#0d3b2e 0 6px,#15513f 6px 12px);border:4px solid var(--gold)}.flip.nf .bk{display:none}
+.flip .fr .card{box-shadow:0 16px 36px #000c,0 0 0 3px #ffe08a80}
+.plus.neg{color:#ff8a80}
+.hurt{animation:hurt .6s}@keyframes hurt{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px #ef5350,0 0 24px #ef5350}}
+.shake{animation:shk .55s}@keyframes shk{0%,100%{translate:0}20%{translate:-7px}40%{translate:7px}60%{translate:-5px}80%{translate:4px}}
+.cele{animation:cele 1.4s}@keyframes cele{0%,100%{box-shadow:none}20%,60%{box-shadow:0 0 0 4px var(--gold),0 0 40px #f2b134}}
+.celetx{position:fixed;z-index:9;transform:translate(-50%,-50%);font-weight:800;font-size:26px;color:var(--gold);text-shadow:0 3px 10px #000;pointer-events:none;white-space:nowrap;animation:celetx 1.8s ease-out forwards}
+@keyframes celetx{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}20%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-140%)}}
+.spark{position:fixed;z-index:9;width:8px;height:8px;border-radius:50%;background:#ffe08a;box-shadow:0 0 8px #f2b134;pointer-events:none;animation:spark .9s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.burnc{filter:sepia(1) saturate(3) hue-rotate(-20deg);animation:burn 1s forwards}.burnc .card{box-shadow:0 0 20px 6px #ff7a1a}
+@keyframes burn{60%{opacity:1}100%{opacity:0;filter:sepia(1) brightness(.2)}}
+.ov.timed .box{position:relative;overflow:hidden}.ov.timed .box::before{content:'';position:absolute;top:0;right:0;height:5px;width:100%;background:var(--gold);transform-origin:right;animation:pbar var(--pms) linear forwards}
+@keyframes pbar{to{transform:scaleX(0);background:#ef5350}}
 .lands{display:flex;gap:4px;align-items:flex-start;flex-wrap:wrap;min-height:20px}
 .center{display:flex;gap:16px;align-items:center;justify-content:center;z-index:3;flex:none}
 .pile{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--sand)}
@@ -67,7 +91,7 @@ h1{font-size:clamp(40px,9vw,72px);line-height:1;margin:0;font-weight:800;color:v
 .played .cap{font-size:14px;font-weight:700;color:#fff;background:#0008;border-radius:10px;padding:3px 12px;max-width:240px;text-align:center}
 .played .card{box-shadow:0 10px 24px #000a}
 .played .empty{width:108px;height:158px;border-radius:12px;border:3px dashed #ffffff40;display:grid;place-items:center;color:#ffffff70;font-size:13px;text-align:center;padding:8px}
-.pop{animation:popin .25s .55s both}
+.pop{animation:popin .2s both}.flying #played .pc,.flying #played .cap{visibility:hidden}
 @keyframes popin{from{opacity:0}to{opacity:1}}
 body{--s:.36}
 .sc{width:calc(108px*var(--s));height:calc(158px*var(--s));flex:none;position:relative}
@@ -268,9 +292,10 @@ function give(F,T,ids){const fi=PI(F),ti=T?PI(T):null;for(const id of ids){const
 function autoPay(P,amt){const bank=[...P.bank].filter(i=>CARDS[i].value>0).sort((a,b)=>CARDS[a].value-CARDS[b].value);const one=bank.find(i=>CARDS[i].value>=amt);if(one!=null)return[one];const out=[];let s=0;for(const i of [...bank].reverse()){if(s>=amt)break;out.push(i);s+=CARDS[i].value}if(s<amt){const lands=[...looseLands(P),...COLS.filter(c=>full(P,c)).flatMap(c=>P.sets[c])].filter(i=>CARDS[i].value>0).sort((a,b)=>CARDS[a].value-CARDS[b].value);for(const i of lands){if(s>=amt)break;out.push(i);s+=CARDS[i].value}}return out}
 function sync(){if(sync.q)return;sync.q=true;queueMicrotask(()=>{sync.q=false;checkWin();for(const i in conns){const c=conns[i];try{c&&c.open&&c.send({t:'v',v:viewFor(+i)})}catch(e){}}V=viewFor(myIdx);render()})}
 function audit(){if(!AUTO||!G.started||busy)return;const all=[...G.deck,...G.discard];const pend=Object.values(G.prompts).flatMap(x=>x.k==='pick'&&x.title==='اختر ورقة وحدة'?x.cards:[]);G.players.forEach(p=>{all.push(...p.hand,...p.bank,...Object.values(p.sets).flat(),...Object.values(p.builds).flat(),...Object.values(p.cams));if(p.guard!=null)all.push(p.guard)});const ids=all.concat(pend);const seen=new Set(ids);if(ids.length!==CARDS.length||seen.size!==CARDS.length){const e='AUDIT '+ids.length+' uniq '+seen.size;if(!audit.last||audit.last!==e){audit.last=e;console.error(e,G.log.slice(0,4).join(' / '))}}}
-function checkWin(){audit();if(!G||!G.started||G.winner!=null)return;const w=G.players.findIndex(p=>fullCount(p)>=3);if(w>=0){G.winner=w;L(`🏆 ${N(w)} كمّل 3 مجموعات وفاز!`);for(const k in waiters){waiters[k].res(null);delete waiters[k]}G.prompts={}}}
-function viewFor(i){return{me:i,code:G.code,started:G.started,host:0,players:G.players.map((p,j)=>({name:p.name,bot:p.bot,online:p.online,hand:j===i?p.hand:null,hc:p.hand.length,bank:p.bank,sets:p.sets,builds:p.builds,cams:p.cams,guard:p.guard,noDraw:p.noDraw,noRent:p.noRent,halfRent:p.halfRent,loan:p.loan})),deck:G.deck.length,discard:G.discard,turn:G.turn,moves:G.moves,rush:G.rush,log:G.log,winner:G.winner,last:G.last,fx:G.fx,prompt:G.prompts[i]||null,waiting:Object.keys(G.prompts).map(Number)}}
-function ask(i,spec){if(G.winner!=null)return Promise.resolve(null);spec.id=++seq;G.prompts[i]=spec;sync();if(G.players[i].bot)setTimeout(()=>botAnswer(i,spec),AUTO?20:700);return new Promise(res=>{waiters[i]={id:spec.id,res}})}
+const NEED=()=>3+Math.max(0,G.players.length-4);
+function checkWin(){audit();if(!G||!G.started||G.winner!=null)return;const need=NEED(),w=G.players.findIndex(p=>fullCount(p)>=need);if(w>=0){G.winner=w;L(`🏆 ${N(w)} كمّل ${need} مجموعات وفاز!`);for(const k in waiters){waiters[k].res(null);delete waiters[k]}G.prompts={}}}
+function viewFor(i){return{me:i,code:G.code,started:G.started,host:0,players:G.players.map((p,j)=>({name:p.name,bot:p.bot,online:p.online,hand:j===i?p.hand:null,hc:p.hand.length,bank:p.bank,sets:p.sets,builds:p.builds,cams:p.cams,guard:p.guard,noDraw:p.noDraw,noRent:p.noRent,halfRent:p.halfRent,loan:p.loan})),deck:G.deck.length,discard:G.discard,turn:G.turn,moves:G.moves,rush:G.rush,log:G.log,winner:G.winner,need:NEED(),tleft:Math.max(0,Math.round(G.tleft||0)),trun:!!G.trun,tmax:TURN_MS,last:G.last,fx:G.fx,prompt:G.prompts[i]||null,waiting:Object.keys(G.prompts).map(Number)}}
+function ask(i,spec){if(G.winner!=null)return Promise.resolve(null);spec.id=++seq;spec.ms=PROMPT_MS;G.prompts[i]=spec;sync();if(G.players[i].bot)setTimeout(()=>botAnswer(i,spec),AUTO?20:700);else setTimeout(()=>timeoutAnswer(i,spec),PROMPT_MS);return new Promise(res=>{waiters[i]={id:spec.id,res}})}
 function answer(i,id,a){const w=waiters[i];if(!w||w.id!==id)return;delete waiters[i];delete G.prompts[i];sync();w.res(a)}
 function tell(i,m){if(i===myIdx)toast(m);else{const c=conns[i];try{c&&c.open&&c.send({t:'toast',m})}catch(e){}}}
 
@@ -359,10 +384,14 @@ async function play(i,m){const err=check(i,m);if(err)return tell(i,err);const P=
 async function startTurn(){const i=G.turn,P=G.players[i];G.moves=3;G.rush=0;L(`دور ${N(i)}`);
  if(P.loan){const l=P.loan;P.loan=null;L(`${N(i)} يرجّع السلفة`);await collect(i,l.to,l.amt)}
  if(P.noDraw){P.noDraw=false;L(`${N(i)} ما سحب بسبب «زحمة طريق»`)}else draw(P,P.hand.length?2:5);
- sync();if(P.bot)setTimeout(()=>botTurn(i),AUTO?30:900)}
+ G.tleft=TURN_MS;G.trun=false;sync();if(P.bot)setTimeout(()=>botTurn(i),AUTO?30:900)}
 async function endTurn(){const i=G.turn,P=G.players[i];
- if(P.hand.length>7){const n=P.hand.length-7;let a=await ask(i,{k:'discard',n,cards:[...P.hand]});a=Array.isArray(a)?[...new Set(a)].filter(x=>P.hand.includes(x)):[];while(a.length<n)a.push(P.hand.find(x=>!a.includes(x)));a.slice(0,n).forEach(x=>{P.hand.splice(P.hand.indexOf(x),1);G.discard.push(x);fx({t:'pass',from:i,to:'disc'})});L(`${N(i)} رمى ${n} أوراق`)}
+ if(P.hand.length>8){const burnt=[];while(P.hand.length>8){const id=P.hand.splice(Math.floor(Math.random()*P.hand.length),1)[0];G.discard.push(id);burnt.push(CARDS[id].name);fx({t:'burn',from:i,cid:id})}L(`🔥 احترقت ${burnt.length>1?burnt.length+' أوراق':'ورقة'} من يد ${N(i)} (${burnt.join('، ')}) لأن معه أكثر من 8`);await pause(900)}
  P.noRent=false;P.halfRent=false;G.turn=(i+1)%G.players.length;await startTurn()}
+const TURN_MS=30000,PROMPT_MS=25000;let tickT=0;
+function tick(){const now=Date.now(),dt=now-(tickT||now);tickT=now;if(!G||!G.started||G.winner!=null||AUTO)return;const P=G.players[G.turn];
+ const run=!busy&&!P.bot&&!Object.keys(G.prompts).length;if(run!==G.trun){G.trun=run;sync()}if(!run)return;G.tleft=(G.tleft==null?TURN_MS:G.tleft)-dt;
+ if(G.tleft<=0){G.tleft=0;G.trun=false;L(`⏰ خلص وقت ${N(G.turn)}`);lock(endTurn)}}
 async function lock(fn){if(busy)return false;busy=true;try{await fn()}catch(e){console.error(e)}finally{busy=false;sync()}return true}
 async function intent(i,m){if(!G||!m)return;
  if(m.t==='resp')return answer(i,m.id,m.a);
@@ -370,7 +399,7 @@ async function intent(i,m){if(!G||!m)return;
  if(m.t==='play'){if(busy)return tell(i,'استنى شوي');await lock(async()=>{await play(i,m);sync();if(G.winner==null&&G.turn===i&&G.moves<=0)await endTurn()})}
  if(m.t==='end')await lock(endTurn);
  if(m.t==='flip'&&!busy){const P=G.players[i],c=CARDS[m.cid];if(!c||!colorOf(P,m.cid))return;if(c.kind==='wild'&&!c.colors.includes(m.color))return;if(c.kind==='joker'&&!SETS[m.color])return;if(c.kind==='prop')return;removeLand(P,m.cid);addLand(P,m.cid,m.color);sync()}}
-function startGame(){if(location.search.includes('autotest'))G.players.forEach(p=>p.bot=true);shuffle(G.players);G.started=true;G.deck=shuffle(CARDS.map(c=>c.id));G.players.forEach(p=>draw(p,5));G.turn=0;myIdx=G.players.findIndex(p=>p.token===token);for(const k in conns)delete conns[k];peerConns.forEach(c=>{const j=G.players.findIndex(p=>p.token===c.tok);if(j>=0)conns[j]=c});lock(startTurn)}
+function startGame(){if(!tick.on){tick.on=setInterval(tick,250)}if(location.search.includes('autotest'))G.players.forEach(p=>p.bot=true);shuffle(G.players);G.started=true;G.deck=shuffle(CARDS.map(c=>c.id));G.players.forEach(p=>draw(p,5));G.turn=0;myIdx=G.players.findIndex(p=>p.token===token);for(const k in conns)delete conns[k];peerConns.forEach(c=>{const j=G.players.findIndex(p=>p.token===c.tok);if(j>=0)conns[j]=c});lock(startTurn)}
 
 /* ================= BOTS ================= */
 const botNames=['أبو فهد','بوت سعود','أم نايف','بوت مشعل','أبو ريان'];
@@ -390,6 +419,9 @@ function botChoose(i){const P=G.players[i],H=P.hand.map(x=>CARDS[x]);
 async function botTurn(i){try{await botTurn2(i)}catch(e){console.error(e)}while(busy)await sleep(150);if(G.turn===i&&G.winner==null)await lock(endTurn)}
 async function botTurn2(i){await sleep(1100);for(let n=0;n<6;n++){if(G.winner!=null||G.turn!==i)return;while(busy)await sleep(150);if(G.turn!==i)return;const m=botChoose(i);if(!m||G.moves<=0)break;const e=check(i,m);if(e){break}await lock(async()=>{await play(i,m);sync();if(G.winner==null&&G.turn===i&&G.moves<=0)await endTurn()});await sleep(1300)}
 }
+function timeoutAnswer(i,s){if(!waiters[i]||waiters[i].id!==s.id)return;const P=G.players[i];let a;
+ switch(s.k){case'respond':a={c:'accept'};break;case'counter':a='pass';break;case'hadool':a='pass';break;case'pay':a=autoPay(P,s.amt);break;case'pick':a=s.cards.slice().sort((x,y)=>CARDS[x].value-CARDS[y].value)[0];break;case'bid':a=0;break;case'discard':a=s.cards.slice(0,s.n);break;default:a='ok'}
+ L(`⏰ ${N(i)} تأخر، واختارت له اللعبة`);answer(i,s.id,a)}
 function botAnswer(i,s){if(!waiters[i]||waiters[i].id!==s.id)return;const P=G.players[i];let a=null;
  switch(s.k){case'respond':if(AUTO){const c=pickR(s.opts);a={c,p:pickR(G.players.map((p,j)=>j).filter(j=>j!==i&&j!==s.from))};break}a={c:s.opts.includes('no')&&(s.amt>=4||!s.amt)?'no':s.opts.includes('half')?'half':'accept'};break;case'counter':a='no';break;case'hadool':a=AUTO&&Math.random()<.5?'use':'pass';break;
   case'pay':a=autoPay(P,s.amt);break;case'pick':a=s.cards.slice().sort((x,y)=>CARDS[x].value-CARDS[y].value)[0];break;case'bid':a=Math.min(s.max,s.owner===i?1:Math.floor(Math.random()*4));break;
@@ -419,7 +451,7 @@ function send(m){if(isHost)intent(myIdx,m);else if(conn&&conn.open)conn.send(m);
 
 /* ================= UI ================= */
 function cardHTML(id,cls='',st=''){const c=CARDS[id];let C1,C2,tag,icon,name,desc='',lad='';
- if(c.kind==='money')return`<div class="card money ${cls}" data-id="${id}" style="${st}"><div class="note"><span class="val">${c.value}</span><div class="mny">${c.value}</div><div class="rl">ريال</div><i class="ti ti-cash"></i></div></div>`;
+ if(c.kind==='money')return`<div class="card money ${cls}" data-id="${id}" style="${st}"><div class="note"><span class="val">${c.value}</span><div class="mny">${c.value}</div><div class="rl">${RS}</div><i class="ti ti-cash"></i></div></div>`;
  if(c.kind==='prop'){const s=SETS[c.color];C1=C2=s.c;tag='أرض';icon=s.i;name=c.name;desc=`${s.n} · تكتمل بـ${s.size}`;lad=`<div class="lad">${s.rent.map(r=>`<span>${r}</span>`).join('')}</div>`}
  else if(c.kind==='wild'){const[a,b]=c.colors;C1=SETS[a].c;C2=SETS[b].c;tag='أرض';icon='ti-arrows-left-right';name='أرض بلونين';desc=SETS[a].n+' أو '+SETS[b].n}
  else if(c.kind==='joker'){C1=C2='#b37d1f';tag='جوكر';icon='ti-sparkles';name='أرض مشتركة';desc='تحسب على أي مجموعة'}
@@ -432,7 +464,8 @@ function snd(type){if(muted)return;try{AC=AC||new(window.AudioContext||window.we
  const tone=(f,d,w,v,at,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=w||'sine';o.frequency.setValueAtTime(f,t+(at||0));if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+(at||0)+d);g.gain.setValueAtTime(0,t+(at||0));g.gain.linearRampToValueAtTime(v||.15,t+(at||0)+.01);g.gain.exponentialRampToValueAtTime(.001,t+(at||0)+d);o.connect(g).connect(AC.destination);o.start(t+(at||0));o.stop(t+(at||0)+d+.03)};
  const noise=(d,v,fq)=>{const b=AC.createBuffer(1,Math.floor(AC.sampleRate*d),AC.sampleRate),a=b.getChannelData(0);for(let k=0;k<a.length;k++)a[k]=(Math.random()*2-1)*(1-k/a.length)**2;const src=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=fq||2400;src.buffer=b;g.gain.value=v;src.connect(f).connect(g).connect(AC.destination);src.start(t)};
  switch(type){case'card':noise(.14,.35,1800);break;case'draw':noise(.07,.18,3000);break;case'coin':tone(1320,.12,'triangle',.12);tone(1760,.2,'triangle',.1,.07);break;case'steal':tone(330,.3,'sawtooth',.06,0,150);break;case'alert':tone(520,.12,'square',.04);tone(780,.16,'square',.04,.1);break;
-  case'turn':tone(660,.18,'sine',.16);tone(880,.18,'sine',.16,.12);tone(1320,.32,'sine',.13,.24);break;case'win':[523,659,784,1047,1319].forEach((f,k)=>tone(f,.4,'triangle',.14,k*.13));break}}catch(e){}}
+  case'turn':tone(660,.18,'sine',.16);tone(880,.18,'sine',.16,.12);tone(1320,.32,'sine',.13,.24);break;case'tick':tone(1000,.06,'square',.05);break;case'flip':noise(.09,.22,4200);break;case'burn':noise(.5,.3,700);tone(220,.4,'sawtooth',.04,0,90);break;case'set':[784,988,1175,1568].forEach((f,k)=>tone(f,.25,'triangle',.12,k*.08));break;
+  case'win':[523,659,784,1047,1319].forEach((f,k)=>tone(f,.4,'triangle',.14,k*.13));break}}catch(e){}}
 function splash(t){const d=document.createElement('div');d.className='splash';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1450)}
 function confetti(){for(let k=0;k<100;k++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=PCOL[k%6];d.style.animationDelay=(Math.random()*.9).toFixed(2)+'s';d.style.setProperty('--x',(Math.random()*240-120).toFixed(0)+'px');document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}}
 function setStatus(t){const e=$('#lstat');if(e)e.textContent=t}
@@ -442,7 +475,7 @@ const meP=()=>V.players[V.me];
 function renderLobby(){const L=$('#lobby');$('#game').classList.add('hide');L.classList.remove('hide');
  const fan=[0,40,90,120,140].map((id,k)=>cardHTML(id,'','transform:rotate('+(k*9-18)+'deg)')).join('');
  if(!V){const code=(location.hash||'').slice(1).toUpperCase();const nm=localStorage.getItem('kashira-name')||'';
-  L.innerHTML=`<div class="lob"><div class="fan">${fan}</div><h1>كاشيرة</h1><p>اجمع 3 مجموعات أراضي قبل أخوياك. من 2 إلى 6 لاعبين أونلاين.</p>
+  L.innerHTML=`<div class="lob"><div class="fan">${fan}</div><h1>كاشيرة</h1><p>اجمع 3 مجموعات أراضي قبل أخوياك (4 مع 5 لاعبين، و5 مع 6). من 2 إلى 6 لاعبين أونلاين.</p>
   <input id="nm" placeholder="اسمك" maxlength="16" value="${esc(nm)}">
   <div class="row"><button id="bh">سوّ غرفة</button></div>
   <div class="row"><input id="cd" placeholder="رمز الغرفة" maxlength="4" value="${esc(code)}" style="text-transform:uppercase;direction:ltr;text-align:center"><button id="bj" class="ghost">ادخل</button></div>
@@ -465,11 +498,13 @@ function stacksHTML(p,mine){return COLS.filter(c=>(p.sets[c]||[]).length).map(c=
  return`<div class="stack ${done?'done':''}">${p.sets[c].map(id=>scHTML(id,mine&&CARDS[id].kind!=='prop'&&myTurn()?'click':'')).join('')}${(p.builds[c]||[]).map(b=>scHTML(b)).join('')}${p.cams[c]!=null?scHTML(p.cams[c]):''}<div class="lbl">${done?'✔ ':''}${p.sets[c].length}/${SETS[c].size}${mine?' · إيجار '+rentOf(p,c):''}</div></div>`}).join('')}
 const flagsOf=(p,me)=>[p.guard!=null?'🛡️ حارس أمن':'',p.noDraw?'زحمة طريق':'',p.noRent?'غفيو':'',p.halfRent?'ضيف ثقيل':'',p.loan?(me?'عليك سلفة 2':'عليه سلفة'):''].filter(Boolean).join(' · ');
 const fullN=p=>COLS.filter(c=>full(p,c)).length;
-const starsOf=p=>{const f=fullN(p);return'★'.repeat(Math.min(f,3))+'☆'.repeat(Math.max(0,3-f))};
+const starsOf=p=>{const f=fullN(p),n=V.need||3;return`<span title="مجموعات كاملة">${'★'.repeat(Math.min(f,n))}${'☆'.repeat(Math.max(0,n-f))}</span>`};
+const RS='<svg class="rs" viewBox="0 0 24 24" aria-label="ريال"><path d="M9.5 2.5v15L3.5 20M15 4v12.5M2.5 12.2 21 8M2.5 16.7 21 12.5M14.6 21.3 21 19.8"/></svg>';
+const hcHTML=n=>`<span class="hcnt" title="أوراق باليد"><span class="hb"><i></i><i></i><i></i></span><b>${n}</b></span>`;
 const avOf=p=>{const k=V?V.players.indexOf(p):0;return`<span class="av" style="background:${PCOL[(k<0?0:k)%6]}">${esc([...p.name][0]||'؟')}</span>`};
 function seatHTML(p,i,pos){const fl=flagsOf(p);
  return`<div class="seat ${V.turn===i?'turn':''}" data-seat="${i}"><div class="who">${avOf(p)}<span>${esc(p.name)}${p.bot?' 🤖':''}${p.online?'':' <span class="small">(طالع)</span>'}</span><span class="stars">${starsOf(p)}</span></div>
- <div class="info"><span class="backs">${'<i></i>'.repeat(Math.min(p.hc,8))}<span>${p.hc}</span></span><span class="bankA"><i class="cn"></i>${sumv(p.bank)}</span>${fl?`<span>${fl}</span>`:''}</div><div class="lands" style="--s:${(n=>n>6?.24:n>4?.29:.36)(COLS.filter(c=>(p.sets[c]||[]).length).length)}">${stacksHTML(p,false)||'<span class="small">ما عنده أراضي</span>'}</div></div>`}
+ <div class="info">${hcHTML(p.hc)}<span class="bankA" title="البنك">${sumv(p.bank)}${RS}</span>${fl?`<span>${fl}</span>`:''}</div><div class="lands" style="--s:${(n=>n>6?.24:n>4?.29:.36)(COLS.filter(c=>(p.sets[c]||[]).length).length)}">${stacksHTML(p,false)||'<span class="small">ما عنده أراضي</span>'}</div></div>`}
 const SLOTS={1:'t',2:'tt',3:'ltr',4:'lttr',5:'ltttr'};
 let logHidden=false;try{logHidden=localStorage.getItem('kashira-nolog')==='1'}catch(e){}
 function renderGame(){$('#lobby').classList.add('hide');const g=$('#game');g.classList.remove('hide');const me=meP(),turnP=V.players[V.turn];
@@ -480,13 +515,13 @@ function renderGame(){$('#lobby').classList.add('hide');const g=$('#game');g.cla
  const cap=L?(L.as==='bank'?`${who(L.by)} حط في البنك`:L.as==='prop'?`${who(L.by)} حط أرض`:L.to!=null?`${who(L.by)} ➜ ${who(L.to)}`:`${who(L.by)} لعب`):'';
  const H=me.hand||[],mid=(H.length-1)/2;
  g.className=logHidden?'nolog':'';
- g.innerHTML=`<div class="main"><div class="top"><span class="status ${myTurn()?'mine':''}">${V.winner!=null?'انتهت الجولة':myTurn()?`دورك <span class="pips">${Array.from({length:Math.max(3,V.moves)},(x,k)=>`<i class="${k<V.moves?'on':''}"></i>`).join('')}</span>`:'دور '+esc(turnP.name)}</span>${wait.length?`<span class="pill">ننتظر: ${wait.join('، ')}</span>`:''}${V.rush?`<span class="pill">ساعة الذروة +${V.rush}</span>`:''}<span class="sp"></span><span class="pill">غرفة <b>${esc(V.code)}</b></span><button class="ghost" id="mute" aria-label="الصوت">${muted?'🔇':'🔊'}</button><button class="ghost" id="logbtn">السجل</button><button class="ghost" id="rules">القوانين</button></div>
+ g.innerHTML=`<div class="main"><div class="top"><span class="status ${myTurn()?'mine':''}">${V.winner!=null?'انتهت الجولة':myTurn()?`دورك <span class="pips">${Array.from({length:Math.max(3,V.moves)},(x,k)=>`<i class="${k<V.moves?'on':''}"></i>`).join('')}</span>`:'دور '+esc(turnP.name)}</span>${wait.length?`<span class="pill">ننتظر: ${wait.join('، ')}</span>`:''}${V.rush?`<span class="pill">ساعة الذروة +${V.rush}</span>`:''}<span class="sp"></span>${V.winner==null&&V.tmax?`<span class="tmr ${myTurn()?'mine':''}" id="tmr" title="وقت الدور"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="fg" cx="18" cy="18" r="15" pathLength="100"/></svg><b></b></span>`:''}<span class="pill">غرفة <b>${esc(V.code)}</b></span><button class="ghost" id="mute" aria-label="الصوت">${muted?'🔇':'🔊'}</button><button class="ghost" id="logbtn">السجل</button><button class="ghost" id="rules">القوانين</button></div>
  <div class="felt" id="felt">${(()=>{const sl=SLOTS[opp.length]||'',pick=c=>opp.filter((x,j)=>sl[j]===c).map(i=>seatHTML(V.players[i],i)).join('');return`<div class="seats stop">${pick('t')}</div><div class="mid"><div class="seats sside l">${pick('l')}</div>`})()}
  <div class="center"><div class="pile"><div class="deckback" id="deck">${V.deck}</div>الكومة</div>
- <div class="played" id="played">${L?`<div class="${anim?'pop':''}">${cardHTML(L.cid)}</div><div class="cap">${cap}</div>`:'<div class="empty">الورقة الملعوبة تطلع هنا</div>'}</div>
+ <div class="played" id="played">${L?`<div class="pc ${anim?'pop':''}">${cardHTML(L.cid)}</div><div class="cap">${cap}</div>`:'<div class="empty">الورقة الملعوبة تطلع هنا</div>'}</div>
  <div class="pile" id="disc">${V.discard.length?scHTML(V.discard[V.discard.length-1]).replace('class="sc ','class="sc " style="--s:.6" '):'<div class="deckback" style="background:#0002;border-style:dashed;color:#fff;box-shadow:none">فاضية</div>'}المقبرة</div></div>
  <div class="seats sside r">${opp.filter((x,j)=>(SLOTS[opp.length]||'')[j]==='r').map(i=>seatHTML(V.players[i],i)).join('')}</div></div>
- <div class="botrow"><div class="meseat ${myTurn()?'turn':''}" id="meseat"><div class="who">${avOf(me)}<span>${esc(me.name)} (أنت)</span><span class="stars">${starsOf(me)}</span></div><div class="info"><span class="bankA"><i class="cn"></i>${sumv(me.bank)} بالبنك</span>${flagsOf(me,true)?`<span>${flagsOf(me,true)}</span>`:''}</div><div class="lands">${stacksHTML(me,true)||'<span class="small">أراضيك تنحط هنا</span>'}</div></div></div></div>
+ <div class="botrow"><div class="meseat ${myTurn()?'turn':''}" id="meseat"><div class="who">${avOf(me)}<span>${esc(me.name)} (أنت)</span><span class="stars">${starsOf(me)}</span></div><div class="info"><span class="bankA">${sumv(me.bank)}${RS} <span class="small">بالبنك</span></span>${flagsOf(me,true)?`<span>${flagsOf(me,true)}</span>`:''}</div><div class="lands">${stacksHTML(me,true)||'<span class="small">أراضيك تنحط هنا</span>'}</div></div></div></div>
  <div class="handbar"><span class="hint">${myTurn()?'اضغط ورقة عشان تلعبها':''}</span><div class="hand ${myTurn()?'':'idle'}" id="hand">${H.map((id,k)=>cardHTML(id,'','--r:'+((k-mid)*3).toFixed(1)+'deg;--y:'+(Math.abs(k-mid)**2*1.4).toFixed(1)+'px')).join('')}</div>${myTurn()?'<button class="endb" id="end">خلّص دورك</button>':''}</div></div>
  <aside class="side ${sideOpen?'open':''}"><h4>وش صار <button class="ghost" id="logx">إخفاء</button></h4><div class="log">${V.log.slice(0,40).map(l=>`<div>${esc(l)}</div>`).join('')}</div></aside>`;
  const hand=$('#hand');if(H.length>1){const W=hand.parentElement.clientWidth-(innerWidth>760?240:12),cw=hand.firstElementChild.offsetWidth;hand.style.setProperty('--ov',Math.max(22,Math.min(cw-24,(cw*H.length-W)/(H.length-1)))+'px')}
@@ -501,36 +536,55 @@ function renderGame(){$('#lobby').classList.add('hide');const g=$('#game');g.cla
  renderPrompt();
  if(V.winner!=null){if(renderGame.won!==V.winner){renderGame.won=V.winner;confetti();snd('win')}showWin()}else renderGame.won=null;
  if(V.turn!==renderGame.pt){renderGame.pt=V.turn;if(myTurn()){splash('دورك!');snd('turn')}}
+ tmrAt=Date.now();tmrDraw();
+ const fulls=V.players.map(fullN);if(renderGame.fulls&&renderGame.fulls.length===fulls.length)fulls.forEach((f,k)=>{if(f>renderGame.fulls[k])setTimeout(()=>celebrate(k),900)});renderGame.fulls=fulls;
  queueFx(V.fx)}
 
+/* ===== timer ===== */
+let tmrAt=0,lastBeep=-1;
+function tmrDraw(){const el=$('#tmr');if(!el||!V)return;const left=Math.max(0,V.trun?V.tleft-(Date.now()-tmrAt):V.tleft),sec=Math.ceil(left/1000);
+ el.querySelector('b').textContent=sec;el.querySelector('.fg').style.strokeDasharray=`${(left/V.tmax*100).toFixed(1)} 100`;el.classList.toggle('low',sec<=10);el.classList.toggle('paused',!V.trun);
+ if(myTurn()&&V.trun&&sec<=5&&sec>0&&sec!==lastBeep){lastBeep=sec;snd('tick')}}
+setInterval(tmrDraw,200);
+function celebrate(k){const root=k===V.me?$('#meseat'):document.querySelector(`.seat[data-seat="${k}"]`);if(!root)return;root.classList.remove('cele');void root.offsetWidth;root.classList.add('cele');
+ const p=rc(root),d=document.createElement('div');d.className='celetx';d.textContent='★ مجموعة كاملة';d.style.left=p.x+'px';d.style.top=p.y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1800);
+ for(let n=0;n<18;n++){const s=document.createElement('i');s.className='spark';s.style.left=p.x+'px';s.style.top=p.y+'px';const a=n/18*Math.PI*2,R=70+Math.random()*50;s.style.setProperty('--dx',Math.cos(a)*R+'px');s.style.setProperty('--dy',Math.sin(a)*R+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}snd('set')}
+function shake(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),700)}
 /* ===== animations ===== */
 let fxSeen=null;const fxQ=[];let fxBusy=false;
-function queueFx(list){list=list||[];if(fxSeen===null){fxSeen=list.length?list[list.length-1].n:0;return}for(const e of list)if(e.n>fxSeen){fxSeen=e.n;fxQ.push(e)}if(fxQ.length>30)fxQ.splice(0,fxQ.length-30);runFx()}
-async function runFx(){if(fxBusy)return;fxBusy=true;while(fxQ.length){const e=fxQ.shift();try{await doFx(e)}catch(err){}}fxBusy=false}
+function queueFx(list){list=list||[];if(fxSeen===null){fxSeen=list.length?list[list.length-1].n:0;return}for(const e of list)if(e.n>fxSeen){fxSeen=e.n;if(!document.hidden)fxQ.push(e)}if(document.hidden){fxQ.length=0;return}if(fxQ.length>30)fxQ.splice(0,fxQ.length-30);runFx()}
+async function runFx(){if(fxBusy)return;fxBusy=true;while(fxQ.length){if(document.hidden){fxQ.length=0;break}const e=fxQ.shift();try{await doFx(e)}catch(err){}}fxBusy=false}
 const wait2=ms=>new Promise(r=>setTimeout(r,ms));
 function anchor(who,part){if(who==='deck')return $('#deck');if(who==='disc'||who==null)return $('#disc');if(who==='center')return $('#played');
  const root=who===V.me?$('#meseat'):document.querySelector(`.seat[data-seat="${who}"]`);if(!root)return null;
- if(part==='hand')return who===V.me?$('#hand'):root.querySelector('.backs')||root;if(part==='bank')return root.querySelector('.bankA')||root;if(part==='lands')return root.querySelector('.lands')||root;return root}
+ if(part==='hand')return who===V.me?$('#hand'):root.querySelector('.hcnt')||root;if(part==='bank')return root.querySelector('.bankA')||root;if(part==='lands')return root.querySelector('.lands')||root;return root}
 function rc(el){const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
 function fly(html,from,to,o={}){if(!from||!to||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const a=rc(from),b=rc(to);const d=document.createElement('div');d.className='fly';d.innerHTML=html;document.body.appendChild(d);
  const w=d.offsetWidth,h=d.offsetHeight,dur=o.dur||900,s0=o.s0==null?.5:o.s0,s1=o.s1==null?.5:o.s1,mx=(a.x+b.x)/2,my=Math.min(a.y,b.y)-60;
  d.animate([{transform:`translate(${a.x-w/2}px,${a.y-h/2}px) scale(${s0}) rotate(-8deg)`},{transform:`translate(${mx-w/2}px,${my-h/2}px) scale(${(s0+s1)/2+.1}) rotate(4deg)`,offset:.5},{transform:`translate(${b.x-w/2}px,${b.y-h/2}px) scale(${s1}) rotate(0)`}],{duration:dur,easing:'ease-in-out',fill:'forwards'});
  setTimeout(()=>d.remove(),dur+60)}
-function plus(el,t){if(!el)return;const p=rc(el),d=document.createElement('div');d.className='plus';d.textContent=t;d.style.left=p.x+'px';d.style.top=p.y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1200)}
+function reveal(cid,from,to,flip){if(!from||!to||matchMedia('(prefers-reduced-motion:reduce)').matches)return Promise.resolve();const a=rc(from),b=rc(to),d=document.createElement('div');d.className='fly';
+ d.innerHTML=`<div class="flip ${flip?'':'nf'}"><div class="fr">${cardHTML(cid)}</div><div class="bk"></div></div>`;document.body.appendChild(d);const w=108,h=158,up=Math.max(70,Math.min(a.y-90,a.y));
+ const T=(x,y,sc)=>`translate(${x-w/2}px,${y-h/2}px) scale(${sc})`;
+ const an=d.animate([{transform:T(a.x,a.y,.3)},{transform:T(a.x,up,.95),offset:.28},{transform:T(a.x,up,.95),offset:.5},{transform:T(b.x,b.y,1)}],{duration:1500,easing:'ease-in-out',fill:'forwards'});
+ if(flip)d.firstElementChild.animate([{transform:'rotateY(180deg)'},{transform:'rotateY(0)',offset:.3},{transform:'rotateY(0)'}],{duration:1500,fill:'forwards'});
+ return new Promise(res=>{const done=()=>{d.remove();res()};an.onfinish=done;setTimeout(done,1700)})}
+function plus(el,t,cls){if(!el)return;const p=rc(el),d=document.createElement('div');d.className='plus '+(cls||'');d.textContent=t;d.style.left=p.x+'px';d.style.top=p.y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1200)}
 async function showSay(e){const f=$('#felt');if(!f)return;document.querySelectorAll('.say').forEach(x=>x.remove());const r=f.getBoundingClientRect(),d=document.createElement('div');d.className='say';const P=x=>V.players[x];
  d.innerHTML=`${avOf(P(e.from))}<span>${esc(e.from===V.me?'أنت':P(e.from).name)}</span><span class="arr">⟵</span><span class="tx">${esc(e.text)}<small>على</small></span><span class="arr">⟵</span><span>${esc(e.to===V.me?'أنت':P(e.to).name)}</span>${avOf(P(e.to))}`;
  d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height*.46)+'px';document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),1900);setTimeout(()=>d.remove(),2200)}
 async function doFx(e){const back='<div class="flyback"></div>';
  switch(e.t){
   case'draw':snd('draw');for(let k=0;k<Math.min(e.k,4);k++){fly(back,anchor('deck'),anchor(e.to,'hand'),{s0:1,s1:.7,dur:700});await wait2(120)}break;
-  case'play':snd('card');fly(cardHTML(e.cid),anchor(e.from,'hand'),anchor('center'),{s0:.4,s1:1,dur:850});await wait2(800);break;
+  case'play':{snd('card');document.body.classList.add('flying');const p=reveal(e.cid,e.from===V.me?$('#hand'):anchor(e.from),anchor('center'),e.from!==V.me);setTimeout(()=>snd('flip'),300);await p;document.body.classList.remove('flying');await wait2(150);break}
   case'bank':fly(cardHTML(e.cid),anchor('center'),anchor(e.to,'bank'),{s0:1,s1:.3});await wait2(300);break;
   case'land':fly(cardHTML(e.cid),anchor('center'),anchor(e.to,'lands'),{s0:1,s1:.42});await wait2(300);break;
   case'disc':if(e.wait)await wait2(e.wait);fly(cardHTML(e.cid),anchor('center'),anchor('disc'),{s0:1,s1:.55,dur:650});await wait2(150);break;
-  case'pay':snd('coin');fly(cardHTML(e.cid),anchor(e.from,e.src),e.to==null?anchor('disc'):anchor(e.to,e.land?'lands':'bank'),{s0:.45,s1:.45,dur:1000});if(e.to!=null)setTimeout(()=>plus(anchor(e.to,'bank'),'+'+CARDS[e.cid].value),700);await wait2(260);break;
-  case'move':snd('steal');fly(cardHTML(e.cid),anchor(e.from,'lands'),e.to==='disc'?anchor('disc'):anchor(e.to,'lands'),{s0:.5,s1:.5,dur:1100});await wait2(650);break;
+  case'pay':snd('coin');if(e.from!=null){shake(anchor(e.from),'hurt');plus(anchor(e.from,'bank'),'-'+CARDS[e.cid].value,'neg')}fly(cardHTML(e.cid),anchor(e.from,e.src),e.to==null?anchor('disc'):anchor(e.to,e.land?'lands':'bank'),{s0:.45,s1:.45,dur:1000});if(e.to!=null)setTimeout(()=>plus(anchor(e.to,'bank'),'+'+CARDS[e.cid].value),700);await wait2(260);break;
+  case'move':snd('steal');if(e.from!=null&&e.from!=='disc')shake(anchor(e.from),'shake');fly(cardHTML(e.cid),anchor(e.from,'lands'),e.to==='disc'?anchor('disc'):anchor(e.to,'lands'),{s0:.5,s1:.5,dur:1100});await wait2(650);break;
   case'take':fly(cardHTML(e.cid),anchor('disc'),anchor(e.to,'hand'),{s0:.55,s1:.6});await wait2(300);break;
   case'pass':fly(back,anchor(e.from,'hand'),e.to==='disc'?anchor('disc'):anchor(e.to,'hand'),{s0:.9,s1:.9,dur:750});await wait2(110);break;
+  case'burn':snd('burn');fly(`<div class="burnc">${cardHTML(e.cid)}</div>`,anchor(e.from,'hand'),anchor('disc'),{s0:.5,s1:.5,dur:1000});await wait2(450);break;
   case'say':snd('alert');showSay(e);await wait2(500);break}}
 function render(){if(!V||!V.started)return renderLobby();renderGame()}
 
@@ -569,7 +623,7 @@ function seatDetail(i){const p=V.players[i];const ov=$('#pick');ov.classList.rem
 
 /* server prompts */
 let shownPrompt=null,psel=[];
-function renderPrompt(){const s=V.prompt,ov=$('#prompt');if(!s){ov.classList.add('hide');ov.innerHTML='';shownPrompt=null;return}if(shownPrompt===s.id)return;shownPrompt=s.id;psel=[];ov.classList.remove('hide');
+function renderPrompt(){const s=V.prompt,ov=$('#prompt');if(!s){ov.classList.add('hide');ov.innerHTML='';shownPrompt=null;return}if(shownPrompt===s.id)return;shownPrompt=s.id;psel=[];ov.classList.remove('hide');ov.classList.remove('timed');void ov.offsetWidth;if(s.ms){ov.style.setProperty('--pms',s.ms+'ms');ov.classList.add('timed')}
  const reply=a=>{ov.classList.add('hide');send({t:'resp',id:s.id,a})};const me=meP();let h='';
  if(s.k==='respond'||s.k==='counter'||s.k==='hadool'){const L={accept:'تمام',no:'ما يمشي 🚫',half:'رد الجميل (ادفع النص)',third:'انت ادفع!'};
   const os=s.k==='respond'?s.opts:s.k==='counter'?['accept','no']:['pass','use'];const lab=x=>s.k==='hadool'?(x==='use'?'هدّول اللعب':'خلّهم'):s.k==='counter'&&x==='accept'?'خلّها':L[x];
@@ -585,11 +639,11 @@ function renderPrompt(){const s=V.prompt,ov=$('#prompt');if(!s){ov.classList.add
   $('#bo').onclick=()=>{const v=Math.floor(+$('#bv').value||0);if(v<0||v>s.max)return toast('المبلغ لازم بين 0 و'+s.max);reply(v)};return}
  if(s.k==='discard'){const draw=()=>{ov.innerHTML=`<div class="box"><h2>ارمِ ${s.n} أوراق</h2><p>الحد 7 أوراق في اليد.</p><div class="grid">${s.cards.map(id=>cardHTML(id,psel.includes(id)?'sel':'')).join('')}</div><div class="opts"><button id="dd" ${psel.length===s.n?'':'disabled'}>ارمِ</button></div></div>`;
   ov.querySelectorAll('.grid .card').forEach(e=>e.onclick=()=>{const id=+e.dataset.id;psel=psel.includes(id)?psel.filter(x=>x!==id):psel.length<s.n?[...psel,id]:psel;draw()});$('#dd').onclick=()=>reply(psel)};draw();return}}
-function showWin(){const ov=$('#pick');ov.classList.remove('hide');const w=V.players[V.winner];ov.innerHTML=`<div class="box win" style="text-align:center"><h2>🏆 ${esc(w.name)} فاز!</h2><p>${V.winner===V.me?'مبروك، كمّلت 3 مجموعات':'كمّل 3 مجموعات قبلكم'}</p>${isHost?'<div class="opts"><button id="again">جولة جديدة</button></div>':''}</div>`;
+function showWin(){const ov=$('#pick');ov.classList.remove('hide');const w=V.players[V.winner];ov.innerHTML=`<div class="box win" style="text-align:center"><h2>🏆 ${esc(w.name)} فاز!</h2><p>${V.winner===V.me?'مبروك، كمّلت ${V.need||3} مجموعات':'كمّل 3 مجموعات قبلكم'}</p>${isHost?'<div class="opts"><button id="again">جولة جديدة</button></div>':''}</div>`;
  const a=$('#again');if(a&&AUTO&&!showWin.t){window.__games=(window.__games||0)+1;showWin.t=setTimeout(()=>{showWin.t=0;a.click()},300)}if(a)a.onclick=()=>{const ps=G.players.map(p=>({...p,hand:[],bank:[],sets:{},builds:{},cams:{},guard:null,noDraw:false,noRent:false,halfRent:false,loan:null}));G=Object.assign(newLobby(G.code),{players:ps});ov.classList.add('hide');startGame()}}
 function showRules(){const ov=$('#pick');ov.classList.remove('hide');const seen=new Set();const uniq=CARDS.filter(c=>{const k=c.kind+(c.key||c.color||c.value)+(c.colors||'');if(seen.has(k))return false;seen.add(k);return true});
  ov.innerHTML=`<div class="box rules"><h2>القوانين</h2>
- <p><b>الهدف:</b> أول واحد يكمّل 3 مجموعات أراضي بألوان مختلفة يفوز.</p>
+ <p><b>الهدف:</b> أول واحد يكمّل 3 مجموعات أراضي بألوان مختلفة يفوز. مع 5 لاعبين تصير 4 مجموعات، ومع 6 لاعبين 5 مجموعات.</p><p><b>الوقت:</b> كل دور 30 ثانية. إذا خلص الوقت ينتهي دورك تلقائياً.</p><p><b>اليد:</b> الحد 8 أوراق. إذا خلص دورك ومعك أكثر، تحترق أوراق عشوائية لين يبقى معك 8.</p>
  <p><b>دورك:</b> تسحب ورقتين (أو 5 إذا يدك فاضية)، وتلعب لين 3 حركات: تحط فلوس أو أكشن في البنك، أو تحط أرض، أو تستخدم أكشن. بعدها ترمي لين يصير بيدك 7.</p>
  <p><b>الدفع:</b> تدفع من البنك أو الأراضي، وما فيه باقي. إذا ما عندك يكفي تدفع اللي عندك.</p>
  <p><b>أوراق الرد</b> (ما يمشي، رد الجميل، انت ادفع!، هدّول اللعب) تطلع لك تلقائي لما أحد يلعب عليك.</p>
