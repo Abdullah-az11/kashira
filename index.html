@@ -132,6 +132,10 @@ body{--s:.36}
 .pv{position:fixed;z-index:30;pointer-events:none;background:#0a2f25f0;border:2px solid var(--gold);border-radius:16px;padding:10px;box-shadow:0 16px 40px #000c}.pv.hide{display:none}
 .pvb .card{zoom:1.5}.pvr{display:flex;gap:8px;align-items:flex-start}.pvi{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:13px;color:#fff}.pvi small{color:var(--sand);font-size:11px}.pvi:not(:first-child) .card{zoom:.8;opacity:.9}.pvt{color:var(--gold);font-weight:800;font-size:13px;margin-bottom:6px}
 .lands .sc,#disc{cursor:zoom-in}
+.lands .sc.incoming{visibility:hidden}.lands .sc.landed>.card{animation:landed .35s ease-out}
+@keyframes landed{0%{filter:brightness(1.6)}100%{filter:none}}
+.card.as{box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 0 0 2px #ffffff60}
+.opts button small{display:block;font-size:12px;font-weight:600;opacity:.9;margin-top:2px}.opts button .ti{font-size:18px;vertical-align:-3px}
 .stars small{color:var(--sand);font-size:11px;font-weight:700}
 html.dark{--card:#1e2a26;--ink:#ece6d6;--muted:#aba596}
 html.dark .card{background:linear-gradient(180deg,#27342f,#1a2420);box-shadow:0 4px 10px rgba(0,0,0,.55),inset 0 0 0 1px #ffffff12}
@@ -274,7 +278,7 @@ const isLand=c=>['prop','wild','joker'].includes(c.kind);
 /* ================= HELPERS ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const AUTO=location.search.includes('autotest');const sleep=ms=>new Promise(r=>setTimeout(r,AUTO?ms/20:ms));
+const AUTO=location.search.includes('autotest');if(/[?&](debug|autotest)/.test(location.search))window.__dbg={G:()=>G,V:()=>V,CARDS,sync:()=>sync()};const sleep=ms=>new Promise(r=>setTimeout(r,AUTO?ms/20:ms));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const sumv=ids=>ids.reduce((s,i)=>s+CARDS[i].value,0);
 const full=(P,col)=>!!SETS[col]&&(P.sets[col]||[]).length>=SETS[col].size&&P.sets[col].some(id=>CARDS[id].kind!=='joker');
@@ -464,13 +468,13 @@ function joinRoom(name,code){isHost=false;code=code.toUpperCase().trim();peer=ne
 function send(m){if(isHost)intent(myIdx,m);else if(conn&&conn.open)conn.send(m);else toast('مو متصل')}
 
 /* ================= UI ================= */
-function cardHTML(id,cls='',st=''){const c=CARDS[id];let C1,C2,tag,icon,name,desc='',lad='';
+function cardHTML(id,cls='',st='',asCol=null){const c=CARDS[id];let C1,C2,tag,icon,name,desc='',lad='';
  if(c.kind==='money')return`<div class="card money ${cls}" data-id="${id}" style="${st}"><div class="note"><span class="val">${c.value}</span><div class="mny">${c.value}</div><div class="rl">${RS}</div><i class="ti ti-cash"></i></div></div>`;
  if(c.kind==='prop'){const s=SETS[c.color];C1=C2=s.c;tag='أرض';icon=s.i;name=c.name;desc=`${s.n} · تكتمل بـ${s.size}`;lad=`<div class="lad">${s.rent.map(r=>`<span>${r}</span>`).join('')}</div>`}
- else if(c.kind==='wild'){const[a,b]=c.colors;C1=SETS[a].c;C2=SETS[b].c;tag='أرض';icon='ti-arrows-left-right';name='أرض بلونين';desc=SETS[a].n+' أو '+SETS[b].n}
- else if(c.kind==='joker'){C1=C2='#b37d1f';tag='جوكر';icon='ti-sparkles';name='أرض مشتركة';desc='تحسب على أي مجموعة'}
+ else if(c.kind==='wild'){const[a,b]=c.colors;C1=SETS[a].c;C2=SETS[b].c;tag='أرض';icon='ti-arrows-left-right';name='أرض بلونين';desc=SETS[a].n+' أو '+SETS[b].n;if(asCol&&SETS[asCol]){C1=C2=SETS[asCol].c;icon=SETS[asCol].i;desc='محسوبة على '+SETS[asCol].n}}
+ else if(c.kind==='joker'){C1=C2='#b37d1f';tag='جوكر';icon='ti-sparkles';name='أرض مشتركة';desc='تحسب على أي مجموعة';if(asCol&&SETS[asCol]){C1=C2=SETS[asCol].c;desc='محسوبة على '+SETS[asCol].n}}
  else{C1=c.colors?SETS[c.colors[0]].c:c.color;C2=c.colors?SETS[c.colors[1]].c:c.color;tag=['rent2','rentAny'].includes(c.key)?'إيجار':['build3','build5'].includes(c.key)?'مبنى':REACT.has(c.key)?'رد':'أكشن';icon=c.icon;name=c.name;desc=(c.colors?SETS[c.colors[0]].n+' أو '+SETS[c.colors[1]].n+'. ':'')+c.desc}
- return`<div class="card k-${c.kind}${c.colors?' k-wild':''} ${cls}" data-id="${id}" style="--c:${C1};--c2:${C2};${st}"><div class="art"><i class="ti ${icon}"></i></div><span class="val">${c.value}</span><span class="tag">${tag}</span><div class="nm">${name}</div><div class="ds">${desc}</div>${lad}</div>`}
+ return`<div class="card k-${c.kind}${c.colors&&!asCol?' k-wild':''}${asCol&&!c.color?' as':''} ${cls}" data-id="${id}" style="--c:${C1};--c2:${C2};${st}"><div class="art"><i class="ti ${icon}"></i></div><span class="val">${c.value}</span><span class="tag">${tag}</span><div class="nm">${name}</div><div class="ds">${desc}</div>${lad}</div>`}
 function miniHTML(id,col,cls=''){const c=CARDS[id];const s=SETS[col]||{c:'#444'};const two=c.kind==='wild';return`<div class="mini ${cls}" data-id="${id}" style="--c:${two?SETS[c.colors[0]].c:s.c};--c2:${two?SETS[c.colors[1]].c:s.c}"><div class="mb ${two?'split':''}"><i class="ti ${c.kind==='joker'?'ti-sparkles':c.icon||s.i||'ti-cash'}"></i><span>${c.value}</span></div><div class="mn">${c.kind==='money'?c.value+' ريال':c.name}</div></div>`}
 const PCOL=['#f2b134','#4fc3f7','#ff8a50','#ce93d8','#81c784','#ef5350'];
 let AC=null,muted=false,light=false;try{light=localStorage.getItem('kashira-theme')==='light'}catch(e){}document.documentElement.classList.toggle('dark',!light);
@@ -519,9 +523,9 @@ function renderLobby(){const L=$('#lobby');$('#game').classList.add('hide');L.cl
  if(isHost){$('#bb').onclick=()=>{if(G.players.length>=6)return toast('الغرفة مليانة');addPlayer(botNames[G.players.filter(p=>p.bot).length%botNames.length],'bot'+Math.random(),true);sync()};
   $('#bs').onclick=()=>{if(G.players.length<2)return toast('تحتاج لاعبين على الأقل');startGame()}}}
 
-const scHTML=(id,cls='')=>`<div class="sc ${cls}" data-id="${id}">${cardHTML(id)}</div>`;
+const scHTML=(id,cls='',col=null)=>`<div class="sc ${cls}" data-id="${id}">${cardHTML(id,'','',col)}</div>`;
 function stacksHTML(p,mine){return COLS.filter(c=>(p.sets[c]||[]).length).map(c=>{const done=full(p,c);
- return`<div class="stack ${done?'done':''}">${p.sets[c].map(id=>scHTML(id,mine&&CARDS[id].kind!=='prop'&&myTurn()?'click':'')).join('')}${(p.builds[c]||[]).map(b=>scHTML(b)).join('')}${p.cams[c]!=null?scHTML(p.cams[c]):''}<div class="lbl">${done?'✔ ':''}${p.sets[c].length}/${SETS[c].size}${mine?' · إيجار '+rentOf(p,c):''}</div></div>`}).join('')}
+ return`<div class="stack ${done?'done':''}">${p.sets[c].map(id=>scHTML(id,mine&&CARDS[id].kind!=='prop'&&myTurn()?'click':'',c)).join('')}${(p.builds[c]||[]).map(b=>scHTML(b)).join('')}${p.cams[c]!=null?scHTML(p.cams[c]):''}<div class="lbl">${done?'✔ ':''}${p.sets[c].length}/${SETS[c].size}${mine?' · إيجار '+rentOf(p,c):''}</div></div>`}).join('')}
 const flagsOf=(p,me)=>[p.guard!=null?'🛡️ حارس أمن':'',p.noDraw?'زحمة طريق':'',p.noRent?'غفيو':'',p.halfRent?'ضيف ثقيل':'',p.loan?(me?'عليك سلفة 2':'عليه سلفة'):''].filter(Boolean).join(' · ');
 const fullN=p=>COLS.filter(c=>full(p,c)).length;
 const starsOf=p=>{const f=fullN(p),n=V.need||3;return`<span title="مجموعات كاملة: ${f} من ${n} للفوز">${'★'.repeat(Math.min(f,n))}${'☆'.repeat(Math.max(0,n-f))} <small>${f}/${n}</small></span>`};
@@ -550,7 +554,7 @@ function renderGame(){$('#lobby').classList.add('hide');const g=$('#game');g.cla
  <div class="botrow"><div class="meseat ${myTurn()?'turn':''}" id="meseat"><div class="who">${avOf(me)}<span>${esc(me.name)} (أنت)</span><span class="stars">${starsOf(me)}</span></div><div class="info"><span class="bankA">${sumv(me.bank)}${RS} <span class="small">بالبنك</span></span>${flagsOf(me,true)?`<span>${flagsOf(me,true)}</span>`:''}</div><div class="lands">${stacksHTML(me,true)||'<span class="small">أراضيك تنحط هنا</span>'}</div></div></div></div></div>
  <div class="handbar"><span class="hint">${myTurn()?'اضغط ورقة عشان تلعبها':''}</span><div class="hand ${myTurn()?'':'idle'}" id="hand">${H.map((id,k)=>cardHTML(id,'','--r:'+((k-mid)*3).toFixed(1)+'deg;--y:'+(Math.abs(k-mid)**2*1.4).toFixed(1)+'px')).join('')}</div>${myTurn()?'<button class="endb" id="end">خلّص دورك</button>':''}</div></div>
  <aside class="side ${sideOpen?'open':''}"><h4>وش صار <button class="ghost" id="logx">إخفاء</button></h4><div class="log">${V.log.slice(0,40).map(l=>`<div>${esc(l)}</div>`).join('')}</div></aside>`;
- fitFelt();
+ fitFelt();markIncoming();
  const hand=$('#hand');if(H.length>1){const W=hand.parentElement.clientWidth-(innerWidth>760?240:12),cw=hand.firstElementChild.offsetWidth;hand.style.setProperty('--ov',Math.max(22,Math.min(cw-24,(cw*H.length-W)/(H.length-1)))+'px')}
  g.querySelectorAll('.hand .card').forEach(e=>e.onclick=()=>handClick(+e.dataset.id));
  g.querySelectorAll('.meseat .sc.click').forEach(e=>e.onclick=()=>flip(+e.dataset.id));
@@ -587,18 +591,22 @@ function celebrate(k){const root=k===V.me?$('#meseat'):document.querySelector(`.
  for(let n=0;n<18;n++){const s=document.createElement('i');s.className='spark';s.style.left=p.x+'px';s.style.top=p.y+'px';const a=n/18*Math.PI*2,R=70+Math.random()*50;s.style.setProperty('--dx',Math.cos(a)*R+'px');s.style.setProperty('--dy',Math.sin(a)*R+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}snd('set')}
 function shake(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),700)}
 /* ===== animations ===== */
-let fxSeen=null;const fxQ=[];let fxBusy=false;
-function queueFx(list){list=list||[];if(fxSeen===null){fxSeen=list.length?list[list.length-1].n:0;return}for(const e of list)if(e.n>fxSeen){fxSeen=e.n;if(!document.hidden)fxQ.push(e)}if(document.hidden){fxQ.length=0;return}if(fxQ.length>30)fxQ.splice(0,fxQ.length-30);runFx()}
-async function runFx(){if(fxBusy)return;fxBusy=true;while(fxQ.length){if(document.hidden){fxQ.length=0;break}const e=fxQ.shift();try{await doFx(e)}catch(err){}}fxBusy=false}
+const incoming=new Set();let fxSeen=null;const fxQ=[];let fxBusy=false;
+function queueFx(list){list=list||[];if(fxSeen===null){fxSeen=list.length?list[list.length-1].n:0;return}for(const e of list)if(e.n>fxSeen){fxSeen=e.n;if(!document.hidden){fxQ.push(e);if(e.t==='land'||(e.t==='move'&&e.to!=='disc'))incoming.add(e.cid)}}if(document.hidden){fxQ.length=0;incoming.clear();return}markIncoming();if(fxQ.length>30)fxQ.splice(0,fxQ.length-30).forEach(x=>incoming.delete(x.cid));runFx()}
+async function runFx(){if(fxBusy)return;fxBusy=true;while(fxQ.length){if(document.hidden){fxQ.length=0;incoming.clear();break}const e=fxQ.shift();try{await doFx(e)}catch(err){}}fxBusy=false;setTimeout(()=>{if(!fxBusy&&!fxQ.length&&incoming.size){incoming.clear();document.querySelectorAll('.incoming').forEach(x=>x.classList.remove('incoming'))}},1800)}
 const wait2=ms=>new Promise(r=>setTimeout(r,ms));
 function anchor(who,part){if(who==='deck')return $('#deck');if(who==='disc'||who==null)return $('#disc');if(who==='center')return $('#played');
  const root=who===V.me?$('#meseat'):document.querySelector(`.seat[data-seat="${who}"]`);if(!root)return null;
  if(part==='hand')return who===V.me?$('#hand'):root.querySelector('.hcnt')||root;if(part==='bank')return root.querySelector('.bankA')||root;if(part==='lands')return root.querySelector('.lands')||root;return root}
+function landEl(who,cid){const root=who===V.me?$('#meseat'):document.querySelector(`.seat[data-seat="${who}"]`);return root&&root.querySelector(`.lands .sc[data-id="${cid}"]`)||anchor(who,'lands')}
 function rc(el){const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
-function fly(html,from,to,o={}){if(!from||!to||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const a=rc(from),b=rc(to);const d=document.createElement('div');d.className='fly';d.innerHTML=html;document.body.appendChild(d);
- const w=d.offsetWidth,h=d.offsetHeight,dur=o.dur||900,s0=o.s0==null?.5:o.s0,s1=o.s1==null?.5:o.s1,mx=(a.x+b.x)/2,my=Math.min(a.y,b.y)-60;
- d.animate([{transform:`translate(${a.x-w/2}px,${a.y-h/2}px) scale(${s0}) rotate(-8deg)`},{transform:`translate(${mx-w/2}px,${my-h/2}px) scale(${(s0+s1)/2+.1}) rotate(4deg)`,offset:.5},{transform:`translate(${b.x-w/2}px,${b.y-h/2}px) scale(${s1}) rotate(0)`}],{duration:dur,easing:'ease-in-out',fill:'forwards'});
- setTimeout(()=>d.remove(),dur+60)}
+function markIncoming(){incoming.forEach(id=>document.querySelectorAll(`.lands .sc[data-id="${id}"]`).forEach(e=>e.classList.add('incoming')))}
+function fly(html,from,to,o={}){if(!from||!to||matchMedia('(prefers-reduced-motion:reduce)').matches){if(o.id!=null){incoming.delete(o.id);document.querySelectorAll(`.lands .sc[data-id="${o.id}"]`).forEach(e=>e.classList.remove('incoming'))}return}const a=rc(from),b=rc(to);const d=document.createElement('div');d.className='fly';d.innerHTML=html;document.body.appendChild(d);
+ if(o.id!=null){incoming.add(o.id);markIncoming()}
+ const w=d.offsetWidth,h=d.offsetHeight,dur=o.dur||900,s0=o.s0==null?.5:o.s0,s1=o.s1==null?.5:o.s1,mx=(a.x+b.x)/2,my=Math.min(a.y,b.y)-Math.min(90,Math.hypot(b.x-a.x,b.y-a.y)*.18);
+ const P=(x,y,sc,rt)=>`translate3d(${(x-w/2).toFixed(1)}px,${(y-h/2).toFixed(1)}px,0) scale(${sc}) rotate(${rt}deg)`;
+ const an=d.animate([{transform:P(a.x,a.y,s0,-6),opacity:.9},{transform:P(mx,my,(s0+s1)/2+.08,3),opacity:1,offset:.45},{transform:P(b.x,b.y,s1,0),opacity:1}],{duration:dur,easing:'cubic-bezier(.33,.0,.2,1)',fill:'forwards'});
+ const fin=()=>{if(d.isConnected){d.remove();if(o.id!=null){incoming.delete(o.id);document.querySelectorAll(`.lands .sc[data-id="${o.id}"]`).forEach(e=>{e.classList.remove('incoming');e.classList.add('landed')})}}};an.onfinish=fin;setTimeout(fin,dur+120)}
 function reveal(cid,from,to,flip){if(!from||!to||matchMedia('(prefers-reduced-motion:reduce)').matches)return Promise.resolve();const a=rc(from),b=rc(to),d=document.createElement('div');d.className='fly';
  d.innerHTML=`<div class="flip ${flip?'':'nf'}"><div class="fr">${cardHTML(cid)}</div><div class="bk"></div></div>`;document.body.appendChild(d);const w=108,h=158,up=Math.max(70,Math.min(a.y-90,a.y));
  const T=(x,y,sc)=>`translate(${x-w/2}px,${y-h/2}px) scale(${sc})`;
@@ -614,10 +622,10 @@ async function doFx(e){const back='<div class="flyback"></div>';
   case'draw':snd('draw');for(let k=0;k<Math.min(e.k,4);k++){fly(back,anchor('deck'),anchor(e.to,'hand'),{s0:1,s1:.7,dur:700});await wait2(120)}break;
   case'play':{snd('card');document.body.classList.add('flying');const p=reveal(e.cid,e.from===V.me?$('#hand'):anchor(e.from),anchor('center'),e.from!==V.me);setTimeout(()=>snd('flip'),300);await p;document.body.classList.remove('flying');await wait2(150);break}
   case'bank':fly(cardHTML(e.cid),anchor('center'),anchor(e.to,'bank'),{s0:1,s1:.3});await wait2(300);break;
-  case'land':fly(cardHTML(e.cid),anchor('center'),anchor(e.to,'lands'),{s0:1,s1:.42});await wait2(300);break;
+  case'land':fly(cardHTML(e.cid),anchor('center'),landEl(e.to,e.cid),{s0:1,s1:.42,id:e.cid});await wait2(300);break;
   case'disc':if(e.wait)await wait2(e.wait);fly(cardHTML(e.cid),anchor('center'),anchor('disc'),{s0:1,s1:.55,dur:650});await wait2(150);break;
   case'pay':snd('coin');if(e.from!=null){shake(anchor(e.from),'hurt');plus(anchor(e.from,'bank'),'-'+CARDS[e.cid].value,'neg')}fly(cardHTML(e.cid),anchor(e.from,e.src),e.to==null?anchor('disc'):anchor(e.to,e.land?'lands':'bank'),{s0:.45,s1:.45,dur:1000});if(e.to!=null)setTimeout(()=>plus(anchor(e.to,'bank'),'+'+CARDS[e.cid].value),700);await wait2(260);break;
-  case'move':snd('steal');if(e.from!=null&&e.from!=='disc')shake(anchor(e.from),'shake');fly(cardHTML(e.cid),anchor(e.from,'lands'),e.to==='disc'?anchor('disc'):anchor(e.to,'lands'),{s0:.5,s1:.5,dur:1100});await wait2(650);break;
+  case'move':snd('steal');if(e.from!=null&&e.from!=='disc')shake(anchor(e.from),'shake');fly(cardHTML(e.cid),anchor(e.from,'lands'),e.to==='disc'?anchor('disc'):landEl(e.to,e.cid),{s0:.5,s1:.5,dur:1100,id:e.to==='disc'?null:e.cid});await wait2(650);break;
   case'take':fly(cardHTML(e.cid),anchor('disc'),anchor(e.to,'hand'),{s0:.55,s1:.6});await wait2(300);break;
   case'pass':fly(back,anchor(e.from,'hand'),e.to==='disc'?anchor('disc'):anchor(e.to,'hand'),{s0:.9,s1:.9,dur:750});await wait2(110);break;
   case'burn':snd('burn');fly(`<div class="burnc">${cardHTML(e.cid)}</div>`,anchor(e.from,'hand'),anchor('disc'),{s0:.5,s1:.5,dur:1000});await wait2(450);break;
@@ -626,7 +634,7 @@ function render(){if(!V||!V.started)return renderLobby();renderGame()}
 
 /* choose modal */
 function choose(title,opts,o={}){return new Promise(res=>{const ov=$('#pick');ov.classList.remove('hide');
- ov.innerHTML=`<div class="box"><h2>${title}</h2>${o.text?`<p>${o.text}</p>`:''}${o.card!=null?`<div class="grid">${cardHTML(o.card)}</div>`:''}${o.cards?`<div class="grid">${opts.map((x,k)=>`<div data-k="${k}">${x.html}</div>`).join('')}</div>`:`<div class="opts">${opts.map((x,k)=>`<button data-k="${k}" ${x.ghost?'class="ghost"':''}>${x.label}</button>`).join('')}</div>`}<div class="opts"><button class="ghost" id="cx">رجوع</button></div></div>`;
+ ov.innerHTML=`<div class="box"><h2>${title}</h2>${o.text?`<p>${o.text}</p>`:''}${o.card!=null?`<div class="grid">${cardHTML(o.card)}</div>`:''}${o.cards?`<div class="grid">${opts.map((x,k)=>`<div data-k="${k}">${x.html}</div>`).join('')}</div>`:`<div class="opts">${opts.map((x,k)=>`<button data-k="${k}" ${x.ghost?'class="ghost"':''} ${x.style?`style="${x.style}"`:''}>${x.label}${x.sub?`<small>${x.sub}</small>`:''}</button>`).join('')}</div>`}<div class="opts"><button class="ghost" id="cx">رجوع</button></div></div>`;
  const done=v=>{ov.classList.add('hide');ov.innerHTML='';res(v)};
  ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>done(opts[+b.dataset.k].value));$('#cx').onclick=()=>done(null)})}
 const others=()=>V.players.map((p,i)=>i).filter(i=>i!==V.me);
@@ -637,7 +645,7 @@ async function handClick(id){const c=CARDS[id];
  if(!myTurn()||V.waiting.length){choose(c.name,[],{card:id,text:myTurn()?'استنى لين يخلصون':'مو دورك'});return}
  const opts=[];if(c.kind==='money')opts.push({label:'حطها في البنك',value:'bank'});else if(isLand(c))opts.push({label:'حطها في أراضيك',value:'prop'});else{if(!REACT.has(c.key))opts.push({label:'استخدمها',value:'use'});opts.push({label:`حطها في البنك (${c.value})`,value:'bank',ghost:!REACT.has(c.key)})}
  const how=await choose(c.name,opts,{card:id,text:REACT.has(c.key)?'هذي ورقة رد، تنلعب تلقائي لما أحد يلعب عليك':''});if(how==null)return;const m={t:'play',cid:id,as:how};
- if(how==='prop'){if(c.kind==='wild'){m.color=await choose('أي مجموعة؟',c.colors.map(k=>({label:SETS[k].n,value:k})));if(!m.color)return}if(c.kind==='joker'){m.color=await choose('أي مجموعة؟',COLS.map(k=>({label:SETS[k].n,value:k})));if(!m.color)return}}
+ if(how==='prop'){if(c.kind==='wild'||c.kind==='joker'){m.color=await choose('على أي لون تحطها؟',colorOpts(c.kind==='wild'?c.colors:COLS),{card:id,text:'اختر اللون. إذا عندك أراضي من نفس اللون تنضم لهم'});if(!m.color)return}}
  if(how==='use'&&!(await params(c,m)))return;send(m)}
 async function params(c,m){const me=meP(),k=c.key;const mine=COLS.filter(x=>rentOf(me,x)>0);
  const askDbl=async()=>{if(me.hand.some(x=>CARDS[x].key==='double')&&V.moves>=2){const d=await choose('تضاعفها؟',[{label:'إيه، ضاعفها',value:1},{label:'لا',value:0,ghost:1}],{text:'ورقة «ضاعفها» تحسب حركة زيادة'});if(d==null)return false;m.dbl=!!d}return true};
@@ -652,7 +660,9 @@ async function params(c,m){const me=meP(),k=c.key;const mine=COLS.filter(x=>rent
   case'build3':case'build5':{const fs=COLS.filter(x=>full(me,x)&&!(me.builds[x]||[]).some(b=>CARDS[b].key===k));if(!fs.length){toast('تحتاج مجموعة كاملة');return false}m.color=await choose('على أي مجموعة؟',fs.map(x=>({label:SETS[x].n,value:x})));return!!m.color}
   case'camera':{const fs=COLS.filter(x=>full(me,x)&&me.cams[x]==null);if(!fs.length){toast('تحتاج مجموعة كاملة');return false}m.color=await choose('على أي مجموعة؟',fs.map(x=>({label:SETS[x].n,value:x})));return!!m.color}
  }return true}
-async function flip(id){const c=CARDS[id];const cs=c.kind==='wild'?c.colors:COLS;const col=await choose('انقلها لأي مجموعة؟',cs.map(k=>({label:SETS[k].n,value:k})),{card:id});if(col)send({t:'flip',cid:id,color:col})}
+function colorOpts(cols,skip){const me=meP();return cols.slice().sort((a,b)=>((me.sets[b]||[]).length>0)-((me.sets[a]||[]).length>0)).map(k=>{const n=(me.sets[k]||[]).filter(x=>x!==skip).length;
+ return{label:`<i class="ti ${SETS[k].i}"></i> ${SETS[k].n}`,value:k,style:`background:${SETS[k].c};color:#fff`,sub:n?`عندك ${n} من ${SETS[k].size} · تنضم لها`:`مجموعة جديدة · تحتاج ${SETS[k].size}`}})}
+async function flip(id){const c=CARDS[id];const cs=c.kind==='wild'?c.colors:COLS;const col=await choose('انقلها لأي مجموعة؟',colorOpts(cs,id),{card:id,text:'اختر اللون اللي تبيها تنحسب عليه'});if(col)send({t:'flip',cid:id,color:col})}
 function fitFelt(){const f=$('#felt'),z=$('#fz');if(!f||!z)return;z.style.zoom=1;z.style.minHeight='';const cs=getComputedStyle(f),H=f.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),W=f.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
  const k=Math.max(.4,Math.min(1,H/z.scrollHeight,W/z.scrollWidth));z.style.zoom=k;z.style.minHeight=(H/k)+'px'}
 addEventListener('resize',()=>{if(V&&V.started)fitFelt()});
