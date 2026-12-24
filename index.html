@@ -183,7 +183,9 @@ html.dark .win h2{color:var(--gold)}
 /* modals */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;z-index:10}
 .ov.top2{z-index:20}
-.box{background:#fffdf8;color:var(--ink);border-radius:18px;padding:18px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.box{background:#fffdf8;color:var(--ink);border-radius:18px;padding:18px;width:min(560px,100%);max-height:90vh;max-height:90dvh;overflow:auto}
+.grid.many .card{zoom:.8}.hist .card{zoom:.8}.hist .pvi{color:var(--ink)}.hist .pvi small{color:var(--muted)}#disc,.meseat{cursor:pointer}
+@media(max-width:559px){.grid.many{gap:6px}.grid.many .card{zoom:.64}.hist .card{zoom:.64}}
 .box h2{margin:0 0 8px;font-size:22px}
 .box p{margin:4px 0 12px;color:var(--muted)}
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -208,7 +210,7 @@ html.dark .win h2{color:var(--gold)}
 .stt tr.w td{color:var(--gold)}.stt tr.me td:first-child{text-decoration:underline dotted}
 html.dark .aw{background:#ffffff0a}
 .rules h3{margin:14px 0 4px}
-@media(max-width:760px){#game{grid-template-columns:1fr}
+@media(max-width:559px),(max-width:760px) and (min-height:521px){#game{grid-template-columns:1fr}
 .side{display:none;position:fixed;left:0;top:0;bottom:0;width:80%;z-index:15;box-shadow:0 0 30px #000}.side.open{display:flex}#game.nolog .side.open{display:flex}
 .felt{border-radius:22px;border-width:6px;padding:15px 6px 6px;margin:4px 6px 0}.seat .who>span:not(.av):not(.stars){overflow:hidden;text-overflow:ellipsis}.seat .stars{font-size:0;flex:none}.seat .stars small{font-size:13px;color:var(--gold)}.seat .stars small::before{content:'★ '}.fz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:space-between}.top{padding:4px 8px;gap:6px}
 .seats,.mid,.botrow{display:contents}
@@ -216,9 +218,18 @@ html.dark .aw{background:#ffffff0a}
 .center{order:5;grid-column:1/-1;margin:10px 0}.botrow .meseat{order:6;grid-column:1/-1}
 .played .card{transform:none}.played{min-width:0}
 .handbar{height:auto;padding:6px 6px 6px;background:#0a2f25f2;flex-direction:column;align-items:stretch;gap:4px;box-shadow:0 -6px 16px #0008}
-.hand{max-width:100%;justify-content:center;padding-top:10px}.hand .card{zoom:.62}.hand .card:hover{transform:translateY(-14px)}
+.hand{max-width:100%;justify-content:center;padding:10px 0 5px}.hand .card{zoom:.62;transform:rotate(calc(var(--r,0deg)*.6)) translateY(calc(var(--y,0px)*.35))}.hand .card:hover{transform:translateY(-14px)}
 .handbar .endb,.handbar .hint{position:static}.handbar .hint{display:none}.handbar .endb{min-height:38px;padding:4px}
 .say{font-size:14px;gap:6px;padding:8px 12px;max-width:94vw}.say .av{width:30px;height:30px;font-size:14px}.say .tx{font-size:16px}.say .arr{font-size:20px}}
+/* phone held sideways: compact table, log opens over it */
+@media(max-height:520px) and (min-width:560px){#game{grid-template-columns:1fr}
+.side{display:none;position:fixed;left:0;top:0;bottom:0;width:300px;z-index:15;box-shadow:0 0 30px #000}.side.open,#game.nolog .side.open{display:flex}
+.top{padding:2px 8px;gap:6px;flex-wrap:nowrap}.top button{min-height:32px;padding:2px 10px;font-size:14px}.tmr{width:32px;height:32px}.tmr b{font-size:12px}.pill{font-size:12px;padding:2px 8px}
+.felt{border-width:5px;border-radius:26px;margin:2px 6px 0;padding:12px 10px 4px}
+.fz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:1fr 1fr;gap:8px}.seats,.mid,.botrow{display:contents}.seat,.meseat{max-width:none!important}.meseat{grid-area:2/1}.center{grid-area:1/3/3/4}
+.center{gap:10px}.played{min-width:70px;gap:2px}.played .card,.played .empty{zoom:.6}.played .cap{font-size:12px;padding:1px 8px}.deckback{width:46px;height:66px;font-size:13px}.pile{font-size:11px}
+.handbar{height:86px;padding-bottom:2px}.hand .card{zoom:.52;transform:rotate(calc(var(--r,0deg)*.6)) translateY(calc(var(--y,0px)*.35))}.handbar .endb{bottom:20px}.handbar .hint{bottom:20px}
+.say{font-size:14px;padding:6px 12px}.say .av{width:28px;height:28px;font-size:13px}.say .tx{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.hand .card{transition:none}}
 </style>
 </head>
@@ -310,7 +321,9 @@ const looseLands=P=>COLS.filter(c=>!full(P,c)).flatMap(c=>P.sets[c]||[]);
 const assets=P=>[...P.bank,...COLS.flatMap(c=>P.sets[c]||[])].filter(i=>CARDS[i].value>0);
 let token=null;try{token=sessionStorage.getItem('kashira-token')}catch(e){}
 if(!token){token=Math.random().toString(36).slice(2)+Date.now().toString(36);try{sessionStorage.setItem('kashira-token',token)}catch(e){}}
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hide'),2600)}
+/* changes by itself with every edit, so two different copies can notice each other */
+const VER=(t=>{let h=0;for(let k=0;k<t.length;k++)h=h*31+t.charCodeAt(k)|0;return h>>>0})(document.currentScript?document.currentScript.textContent:'');
+function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hide'),ms)}
 
 /* ================= HOST: GAME ENGINE ================= */
 let G=null,busy=false,seq=0;const waiters={};
@@ -337,8 +350,8 @@ function autoPay(P,amt){let out=[];for(const g of[P.bank,looseLands(P),COLS.filt
 function sync(){if(sync.q)return;sync.q=true;queueMicrotask(()=>{sync.q=false;checkWin();if(isHost)saveSnap();for(const i in conns){const c=conns[i];try{c&&c.open&&c.send({t:'v',v:viewFor(+i)})}catch(e){}}V=viewFor(myIdx);render()})}
 function audit(){if(!AUTO||!G.started||busy)return;const all=[...G.deck,...G.discard];const pend=Object.values(G.prompts).flatMap(x=>x.k==='pick'&&x.title==='اختر ورقة وحدة'?x.cards:[]);G.players.forEach(p=>{all.push(...p.hand,...p.bank,...Object.values(p.sets).flat(),...Object.values(p.builds).flat(),...Object.values(p.cams));if(p.guard!=null)all.push(p.guard)});const ids=all.concat(pend);const seen=new Set(ids);if(ids.length!==CARDS.length||seen.size!==CARDS.length){const e='AUDIT '+ids.length+' uniq '+seen.size;if(!audit.last||audit.last!==e){audit.last=e;console.error(e,G.log.slice(0,4).join(' / '))}}}
 const NEEDS={2:7,3:5,4:5,5:4,6:3},NEED=()=>NEEDS[G.players.length]||7;
-function checkWin(){audit();if(!G||!G.started||G.winner!=null)return;const need=NEED(),w=G.players.findIndex(p=>fullCount(p)>=need);if(w>=0){G.winner=w;G.t1=Date.now();L(`🏆 ${N(w)} كمّل ${need} مجموعات وفاز!`);for(const k in waiters){waiters[k].res(null);delete waiters[k]}G.prompts={}}}
-function viewFor(i){return{me:i,code:G.code,started:G.started,host:0,players:G.players.map((p,j)=>({name:p.name,bot:p.bot,online:p.online,hand:j===i?p.hand:null,hc:p.hand.length,bank:p.bank,sets:p.sets,builds:p.builds,cams:p.cams,guard:p.guard,noDraw:p.noDraw,noRent:p.noRent,halfRent:p.halfRent,loan:p.loan})),deck:G.deck.length,discard:G.discard,turn:G.turn,moves:G.moves,rush:G.rush,log:G.log,winner:G.winner,hist:G.hist||[],queue:(G.queue||[]).map(q=>q.name),stats:G.stats||{},t0:G.t0||0,t1:G.t1||0,tn:G.tn||0,need:NEED(),tleft:Math.max(0,Math.round(G.tleft||0)),trun:!!G.trun,tmax:TURN_MS,last:G.last,fx:G.fx,prompt:G.prompts[i]||null,waiting:Object.keys(G.prompts).map(Number)}}
+function checkWin(){audit();if(!G||!G.started||G.winner!=null)return;const need=NEED(),n=G.players.length,w=G.players.map((p,k)=>(G.turn+k)%n).find(i=>fullCount(G.players[i])>=need);/* the player whose turn it is comes first */if(w!=null){G.winner=w;G.t1=Date.now();L(`🏆 ${N(w)} كمّل ${need} مجموعات وفاز!`);for(const k in waiters){waiters[k].res(null);delete waiters[k]}G.prompts={}}}
+function viewFor(i){return{me:i,ver:VER,code:G.code,started:G.started,host:0,players:G.players.map((p,j)=>({name:p.name,bot:p.bot,online:p.online,hand:j===i?p.hand:null,hc:p.hand.length,bank:p.bank,sets:p.sets,builds:p.builds,cams:p.cams,guard:p.guard,noDraw:p.noDraw,noRent:p.noRent,halfRent:p.halfRent,loan:p.loan})),deck:G.deck.length,discard:G.discard,turn:G.turn,moves:G.moves,rush:G.rush,log:G.log,winner:G.winner,hist:G.hist||[],queue:(G.queue||[]).map(q=>q.name),stats:G.stats||{},t0:G.t0||0,t1:G.t1||0,tn:G.tn||0,need:NEED(),tleft:Math.max(0,Math.round(G.tleft||0)),trun:!!G.trun,tmax:TURN_MS,last:G.last,fx:G.fx,prompt:G.prompts[i]||null,waiting:Object.keys(G.prompts).map(Number)}}
 function ask(i,spec){if(G.winner!=null)return Promise.resolve(null);spec.id=++seq;spec.ms=PROMPT_MS;G.prompts[i]=spec;sync();if(G.players[i].bot)setTimeout(()=>botAnswer(i,spec),AUTO?20:700);else setTimeout(()=>timeoutAnswer(i,spec),PROMPT_MS);return new Promise(res=>{waiters[i]={id:spec.id,res}})}
 function answer(i,id,a){const w=waiters[i];if(!w||w.id!==id)return;delete waiters[i];delete G.prompts[i];sync();w.res(a)}
 function tell(i,m){if(i===myIdx)toast(m);else{const c=conns[i];try{c&&c.open&&c.send({t:'toast',m})}catch(e){}}}
@@ -361,7 +374,7 @@ async function targeted(ai,ti,label,o={}){
 async function collect(fi,ti,amt,why){const F=G.players[fi];if(amt<=0||G.winner!=null)return 0;const all=assets(F);if(!all.length){L(`${N(fi)} ما عنده شي يدفعه`);return 0}
  let ids;if(sumv(all)<=amt)ids=all;else{const a=await ask(fi,{k:'pay',amt,to:ti,why});if(G.winner!=null)return 0;ids=Array.isArray(a)?[...new Set(a)].filter(i=>all.includes(i)):[];if(sumv(ids)<amt){const rest={...F,bank:F.bank.filter(i=>!ids.includes(i)),sets:Object.fromEntries(COLS.map(c=>[c,(F.sets[c]||[]).filter(i=>!ids.includes(i))]))};ids=ids.concat(autoPay(rest,amt-sumv(ids)))}}
  give(F,ti==null?null:G.players[ti],ids);L(`${N(fi)} دفع ${sumv(ids)} ${ti==null?'للمقبرة':'لـ'+N(ti)}`);await pause(Math.min(3000,500+ids.length*550));return sumv(ids)}
-async function charge(ai,ti,amt,label,single,payee=ai){const r=await targeted(ai,ti,label,{amt,single});if(r.cancelled)return 0;let a=r.amt,got=0;if(r.third!=null){const t=Math.ceil(a/2);got+=await collect(r.third,payee,t);a-=t}return got+await collect(ti,payee,a)}
+async function charge(ai,ti,amt,label,single,payee=ai){const r=await targeted(ai,ti,label,{amt,single});if(r.cancelled)return 0;let a=r.amt,got=0;if(r.third!=null){const t=Math.ceil(a/2);got+=await collect(r.third,payee,t,`«${label}»`);a-=t}return got+await collect(ti,payee,a,`«${label}»`)}
 function guarded(T,col){if(col&&T.cams[col]!=null){G.discard.push(T.cams[col]);delete T.cams[col];return'الكاميرات'}if(T.guard!=null){G.discard.push(T.guard);T.guard=null;return'حارس الأمن'}return null}
 
 function check(i,m){const P=G.players[i],c=CARDS[m.cid];if(!c||!P.hand.includes(m.cid))return'الورقة مو في يدك';const T=Number.isInteger(m.target)&&m.target!==i?G.players[m.target]:null;
@@ -405,13 +418,13 @@ async function play(i,m){const err=check(i,m);if(err)return tell(i,err);const P=
   case'camera':P.cams[m.color]=m.cid;keep=true;break;
   case'guard':P.guard=m.cid;keep=true;break;
   case'sale':{const bids=await Promise.all(others.map(j=>!sumv(G.players[j].bank)?0:ask(j,{k:'bid',card:m.mine,owner:i,max:sumv(G.players[j].bank),text:`${N(i)} يبيع هالأرض. كم تدفع فيها؟`})));let best=-1,bv=0;others.forEach((j,x)=>{const b=Math.min(Math.max(0,Math.floor(+bids[x]||0)),sumv(G.players[j].bank));if(b>bv){bv=b;best=j}});
-   if(best<0){L('ما أحد زاود على الأرض');break}if(!colorOf(P,m.mine))break;await collect(best,i,bv);const col=removeLand(P,m.mine);addLand(G.players[best],m.mine,col);fx({t:'move',from:i,to:best,cid:m.mine});L(`${N(best)} اشترى الأرض بـ${bv}`);break}
+   if(best<0){L('ما أحد زاود على الأرض');break}if(!colorOf(P,m.mine))break;await collect(best,i,bv,'شراء الأرض');const col=removeLand(P,m.mine);addLand(G.players[best],m.mine,col);fx({t:'move',from:i,to:best,cid:m.mine});L(`${N(best)} اشترى الأرض بـ${bv}`);break}
   case'guest':if(!(await targeted(i,t,c.name,{single:true})).cancelled)T.halfRent=true;break;
   case'jam':if(!(await targeted(i,t,c.name,{single:true})).cancelled)T.noDraw=true;break;
   case'nap':if(!(await targeted(i,t,c.name,{single:true})).cancelled)T.noRent=true;break;
   case'rush':G.rush+=2;break;
-  case'luck':{const got=[];for(let x=0;x<3&&(G.deck.length||G.discard.length);x++){draw(P,1);got.push(P.hand.pop())}if(!got.length)break;let a=await ask(i,{k:'pick',title:'اختر ورقة وحدة',cards:got});if(!got.includes(a))a=got[0];P.hand.push(a);G.deck.unshift(...got.filter(x=>x!==a));break}
-  case'grave':{const pool=[...G.discard];let a=await ask(i,{k:'pick',title:'اختر ورقة من المقبرة',cards:pool});if(!G.discard.includes(a))a=G.discard[G.discard.length-1];G.discard.splice(G.discard.indexOf(a),1);P.hand.push(a);fx({t:'take',to:i,cid:a});L(`${N(i)} أخذ «${CARDS[a].name}» من المقبرة`);break}
+  case'luck':{const got=[];for(let x=0;x<3&&(G.deck.length||G.discard.length);x++){draw(P,1);got.push(P.hand.pop())}if(!got.length)break;let a=await ask(i,{k:'pick',gain:1,title:'اختر ورقة وحدة',cards:got});if(!got.includes(a))a=got[0];P.hand.push(a);G.deck.unshift(...got.filter(x=>x!==a));break}
+  case'grave':{const pool=[...G.discard];let a=await ask(i,{k:'pick',gain:1,title:'اختر ورقة من المقبرة',cards:pool});if(!G.discard.includes(a))a=G.discard[G.discard.length-1];G.discard.splice(G.discard.indexOf(a),1);P.hand.push(a);fx({t:'take',to:i,cid:a});L(`${N(i)} أخذ «${CARDS[a].name}» من المقبرة`);break}
   case'close':{const r=await targeted(i,t,c.name,{single:true});if(r.cancelled||!colorOf(T,m.card))break;removeLand(T,m.card);G.discard.push(m.card);fx({t:'move',from:t,to:'disc',cid:m.card});L(`${CARDS[m.card].name} تسكّرت للأبد`);break}
   case'peek':{const r=await targeted(i,t,c.name,{single:true});if(r.cancelled)break;await ask(i,{k:'peek',title:`أوراق ${N(t)}`,cards:[...T.hand]});break}
   case'give':{const r=await targeted(i,t,c.name,{single:true});if(r.cancelled)break;const [a,b]=await Promise.all([P.hand.length?ask(i,{k:'pick',title:`اختر ورقة تعطيها ${N(t)}`,cards:[...P.hand]}):null,T.hand.length?ask(t,{k:'pick',title:`اختر ورقة تعطيها ${N(i)}`,cards:[...T.hand]}):null]);
@@ -422,28 +435,30 @@ async function play(i,m){const err=check(i,m);if(err)return tell(i,err);const P=
   case'auction':{const ps=G.players.map((p,j)=>j).filter(j=>looseLands(G.players[j]).length);const offers=await Promise.all(ps.map(j=>ask(j,{k:'pick',title:'المزاد: اختر أرض تحطها بالمزاد',cards:looseLands(G.players[j])})));
    for(let x=0;x<ps.length;x++){const o=ps[x],O=G.players[o];const lot=looseLands(O).includes(offers[x])?offers[x]:looseLands(O)[0];if(lot==null||G.winner!=null)continue;const all=G.players.map((p,j)=>j);
     const bids=await Promise.all(all.map(j=>!sumv(G.players[j].bank)?0:ask(j,{k:'bid',card:lot,owner:o,max:sumv(G.players[j].bank),text:`مزاد على ${CARDS[lot].name} (حق ${N(o)}). الفلوس تروح للمقبرة`})));let best=o,bv=0;all.forEach(j=>{const b=Math.min(Math.max(0,Math.floor(+bids[j]||0)),sumv(G.players[j].bank));if(b>bv||(b===bv&&b>0&&j===o)){bv=b;best=j}});
-    if(bv>0){await collect(best,null,bv);if(best!==o&&colorOf(O,lot)){const col=removeLand(O,lot);addLand(G.players[best],lot,col);fx({t:'move',from:o,to:best,cid:lot})}L(`${N(best)} رسى عليه المزاد على ${CARDS[lot].name} بـ${bv}`)}else L(`ما أحد زاود على ${CARDS[lot].name}`)}break}
+    if(bv>0){await collect(best,null,bv,'المزاد');if(best!==o&&colorOf(O,lot)){const col=removeLand(O,lot);addLand(G.players[best],lot,col);fx({t:'move',from:o,to:best,cid:lot})}L(`${N(best)} رسى عليه المزاد على ${CARDS[lot].name} بـ${bv}`)}else L(`ما أحد زاود على ${CARDS[lot].name}`)}break}
  }
  if(!keep){G.discard.push(m.cid);fx({t:'disc',cid:m.cid})}else fx({t:'land',to:i,cid:m.cid})}
 
 async function startTurn(){const i=G.turn,P=G.players[i];G.moves=3;G.tn=(G.tn||0)+1;G.rush=0;L(`دور ${N(i)}`);
- if(P.loan){const ls=[].concat(P.loan);P.loan=null;for(const l of ls){L(`${N(i)} يرجّع السلفة لـ${N(l.to)}`);await collect(i,l.to,l.amt)}}
+ if(P.loan){const ls=[].concat(P.loan);P.loan=null;for(const l of ls){L(`${N(i)} يرجّع السلفة لـ${N(l.to)}`);await collect(i,l.to,l.amt,'ترجيع السلفة')}}
  if(P.noDraw){P.noDraw=false;L(`${N(i)} ما سحب بسبب «زحمة طريق»`)}else draw(P,P.hand.length?2:5);
  G.tleft=TURN_MS;G.trun=false;sync();if(P.bot){const g=G;setTimeout(()=>{if(G===g)botTurn(i)},AUTO?30:900)}}
 async function endTurn(){const i=G.turn,P=G.players[i];
  if(P.hand.length>8){const burnt=[];while(P.hand.length>8){const id=P.hand.splice(Math.floor(Math.random()*P.hand.length),1)[0];G.discard.push(id);burnt.push(CARDS[id].name);fx({t:'burn',from:i,cid:id})}L(`🔥 احترقت ${burnt.length>1?burnt.length+' أوراق':'ورقة'} من يد ${N(i)} (${burnt.join('، ')}) لأن معه أكثر من 8`);await pause(900)}
  P.noRent=false;P.halfRent=false;G.turn=(i+1)%G.players.length;await startTurn()}
 const TURN_MS=30000,PROMPT_MS=25000;let tickT=0;
-function tick(){const now=Date.now(),dt=now-(tickT||now);tickT=now;if(!G||!G.started||G.winner!=null||AUTO)return;const P=G.players[G.turn];
+function tick(){const now=Date.now(),dt=Math.min(3000,now-(tickT||now));tickT=now;if(!G||!G.started||G.winner!=null||AUTO)return;const P=G.players[G.turn];
  const run=!busy&&!P.bot&&!Object.keys(G.prompts).length;if(run!==G.trun){G.trun=run;sync()}if(!run)return;G.tleft=(G.tleft==null?TURN_MS:G.tleft)-dt;
  if(G.tleft<=0){G.tleft=0;G.trun=false;L(`⏰ خلص وقت ${N(G.turn)}`);lock(endTurn)}}
 async function lock(fn){if(busy)return false;busy=true;try{await fn()}catch(e){console.error(e)}finally{busy=false;sync()}return true}
+let held=null;
 async function intent(i,m){if(!G||!m)return;
  if(m.t==='resp')return answer(i,m.id,m.a);
  if(!G.started||G.winner!=null||i!==G.turn)return;
- if(m.t==='play'){if(busy)return tell(i,'استنى شوي');await lock(async()=>{await play(i,m);sync();if(G.winner==null&&G.turn===i&&G.moves<=0)await endTurn()})}
- if(m.t==='end'){if(busy)return tell(i,'استنى شوي');await lock(endTurn)}
- if(m.t==='flip'&&!busy){const P=G.players[i],c=CARDS[m.cid];if(!c||!colorOf(P,m.cid))return;if(c.kind==='wild'&&!c.colors.includes(m.color))return;if(c.kind==='joker'&&!SETS[m.color])return;if(c.kind==='prop')return;removeLand(P,m.cid);addLand(P,m.cid,m.color);sync()}}
+ if(busy){const first=!held,g=G;held={i,m,tn:G.tn};if(m.t!=='flip')tell(i,m.t==='end'?'ثواني ويخلص دورك':'ثواني وتنلعب ورقتك');if(!first)return;while(busy)await sleep(80);const h=held;held=null;if(G!==g||h.tn!==G.tn||(h.m.t==='play'&&!G.players[h.i].hand.includes(h.m.cid)))return;return intent(h.i,h.m)}
+ if(m.t==='play'){await lock(async()=>{await play(i,m);sync();if(G.winner==null&&G.turn===i&&G.moves<=0)await endTurn()})}
+ if(m.t==='end'){await lock(endTurn)}
+ if(m.t==='flip'){const P=G.players[i],c=CARDS[m.cid];if(!c||!colorOf(P,m.cid))return;if(c.kind==='wild'&&!c.colors.includes(m.color))return;if(c.kind==='joker'&&!SETS[m.color])return;if(c.kind==='prop'||colorOf(P,m.cid)===m.color)return;removeLand(P,m.cid);addLand(P,m.cid,m.color);sync()}}
 function startGame(){if(!tick.on){tick.on=setInterval(tick,250)}if(location.search.includes('autotest'))G.players.forEach(p=>p.bot=true);shuffle(G.players);G.deck=shuffle(CARDS.map(c=>c.id));G.players.forEach(p=>draw(p,5));G.started=true;G.turn=0;G.t0=Date.now();G.tn=0;G.stats={};myIdx=G.players.findIndex(p=>p.token===token);remapConns();lock(startTurn)}
 
 /* ================= BOTS ================= */
@@ -476,12 +491,14 @@ function botChoose(i){const P=G.players[i],H=P.hand.map(x=>CARDS[x]);
 async function botTurn(i){const g=G;try{await botTurn2(i,g)}catch(e){console.error(e)}while(busy)await sleep(150);if(G===g&&G.turn===i&&G.winner==null)await lock(endTurn)}
 async function botTurn2(i,g){await sleep(1100);for(let n=0;n<6;n++){if(G!==g||G.winner!=null||G.turn!==i)return;while(busy)await sleep(150);if(G!==g||G.turn!==i)return;const m=botChoose(i);if(!m||G.moves<=0)break;const e=check(i,m);if(e){break}await lock(async()=>{await play(i,m);sync();if(G.winner==null&&G.turn===i&&G.moves<=0)await endTurn()});await sleep(1300)}
 }
+/* best card when it is for you, cheapest when you give it away */
+function autoPick(s){const w=x=>CARDS[x].kind==='joker'?9:CARDS[x].value+(isLand(CARDS[x])?3:0);return s.cards.slice().sort((x,y)=>s.gain?w(y)-w(x):w(x)-w(y))[0]}
 function timeoutAnswer(i,s){if(!waiters[i]||waiters[i].id!==s.id)return;const P=G.players[i];let a;
- switch(s.k){case'respond':a={c:'accept'};break;case'counter':a='pass';break;case'hadool':a='pass';break;case'pay':a=autoPay(P,s.amt);break;case'pick':a=s.cards.slice().sort((x,y)=>CARDS[x].value-CARDS[y].value)[0];break;case'bid':a=0;break;case'discard':a=s.cards.slice(0,s.n);break;default:a='ok'}
+ switch(s.k){case'respond':a={c:'accept'};break;case'counter':a='pass';break;case'hadool':a='pass';break;case'pay':a=autoPay(P,s.amt);break;case'pick':a=autoPick(s);break;case'bid':a=0;break;case'discard':a=s.cards.slice(0,s.n);break;default:a='ok'}
  L(`⏰ ${N(i)} تأخر، واختارت له اللعبة`);answer(i,s.id,a)}
 function botAnswer(i,s){if(!waiters[i]||waiters[i].id!==s.id)return;const P=G.players[i];let a=null;
  switch(s.k){case'respond':if(AUTO){const c=pickR(s.opts);a={c,p:pickR(G.players.map((p,j)=>j).filter(j=>j!==i&&j!==s.from))};break}a={c:s.opts.includes('no')&&(s.amt>=4||!s.amt)?'no':s.opts.includes('half')?'half':s.opts.includes('third')&&s.amt>=3?'third':'accept',p:pickR(G.players.map((p,j)=>j).filter(j=>j!==i&&j!==s.from))};break;case'counter':a='no';break;case'hadool':a=AUTO&&Math.random()<.5?'use':'pass';break;
-  case'pay':a=autoPay(P,s.amt);break;case'pick':{const w=x=>CARDS[x].kind==='joker'?9:CARDS[x].value+(isLand(CARDS[x])?3:0),up=/المقبرة|وحدة/.test(s.title);a=s.cards.slice().sort((x,y)=>up?w(y)-w(x):w(x)-w(y))[0];break}case'bid':a=Math.min(s.max,s.owner===i?1:Math.floor(Math.random()*4));break;
+  case'pay':a=autoPay(P,s.amt);break;case'pick':a=autoPick(s);break;case'bid':a=Math.min(s.max,s.owner===i?1:Math.floor(Math.random()*4));break;
   case'discard':a=s.cards.slice().sort((x,y)=>CARDS[x].value-CARDS[y].value).slice(0,s.n);break;default:a='ok'}
  answer(i,s.id,a)}
 
@@ -513,7 +530,8 @@ function hostRoom(name,resume){joinSeq++;clearTimeout(rejoinT);rejoinUntil=0;wai
   else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){}else{setStatus('');toast('مشكلة في الاتصال: '+e.type)}})}
 function remapConns(){for(const k in conns)delete conns[k];for(let k=peerConns.length-1;k>=0;k--)if(!peerConns[k].open)peerConns.splice(k,1);peerConns.forEach(c=>{const j=G.players.findIndex(p=>p.token===c.tok);if(j>=0)conns[j]=c});myIdx=G.players.findIndex(p=>p.token===token)}
 /* after a round: same people plus whoever was waiting, then either deal again or go back to the room */
-async function nextRound(deal){while(busy)await sleep(100);if(!G||G.winner==null)return;const ps=G.players.map(p=>({...p,hand:[],bank:[],sets:{},builds:{},cams:{},guard:null,noDraw:false,noRent:false,halfRent:false,loan:null})),q=G.queue||[];
+async function nextRound(deal){while(busy)await sleep(100);if(!G||G.winner==null)return;let ps=G.players.map(p=>({...p,hand:[],bank:[],sets:{},builds:{},cams:{},guard:null,noDraw:false,noRent:false,halfRent:false,loan:null})),q=G.queue||[];
+ if(deal){const on=ps.filter(p=>p.bot||p.online);if(on.length+q.length<2){deal=false;toast('تحتاج لاعبين متصلين على الأقل')}else ps=on}
  G=Object.assign(newLobby(G.code),{players:ps,fxn:G.fxn,ln:G.ln||0});q.forEach(x=>{if(G.players.length<6)addPlayer(x.name,x.tok)});if(deal)startGame();else{remapConns();sync()}}
 function kick(j){const p=G.players[j];if(!p||G.started||j===myIdx)return;const c=conns[j];G.players.splice(j,1);if(c){try{c.send({t:'kick'})}catch(e){}c.tok='';setTimeout(()=>{try{c.close()}catch(e){}},500)}remapConns();sync()}
 function hostMsg(c,d){if(!d||typeof d!=='object')return;
@@ -525,7 +543,7 @@ function joinRoom(name,code,retry){isHost=false;code=code.toUpperCase().trim();c
  let up=false;peer.on('open',()=>{if(my!==joinSeq||up)return;up=true;conn=peer.connect(PREFIX+code,{reliable:true,serialization:'json'});const c=conn;
   to=setTimeout(()=>{if(my!==joinSeq)return;if(rejoinUntil)return again();setStatus('');toast('ما لقينا الغرفة. تأكد من الرمز')},rejoinUntil?8000:12000);
   c.on('open',()=>{clearTimeout(to);c.send({t:'join',name,token});history.replaceState(null,'','#'+code);SESS.set({code,token,role:'client',name})});
-  c.on('data',d=>{if(my!==joinSeq)return;if(d.t==='wait'){rejoinUntil=0;waitIn=true;setStatus('');netBanner(true,'اللعبة شغّالة. بتدخل الجولة الجاية تلقائي')}else if(d.t==='kick'){joinSeq++;clearTimeout(rejoinT);rejoinUntil=0;SESS.clear();V=null;netBanner(false);history.replaceState(null,'',location.pathname+location.search);render();toast('المضيف طلّعك من الغرفة')}else if(d.t==='v'){if(waitIn){waitIn=false;netBanner(false)}if(rejoinUntil){const back=!!V;rejoinUntil=0;netBanner(false);shownPrompt=null;if(back)toast('رجعت للعبة ✔')}V=d.v;myIdx=V.me;render()}else if(d.t==='toast')toast(d.m);else if(d.t==='err'){rejoinUntil=0;netBanner(false);setStatus('');toast(d.m)}});
+  c.on('data',d=>{if(my!==joinSeq)return;if(d.t==='wait'){rejoinUntil=0;waitIn=true;if(V){V=null;render()}setStatus('');netBanner(true,'اللعبة شغّالة. بتدخل الجولة الجاية تلقائي')}else if(d.t==='kick'){joinSeq++;clearTimeout(rejoinT);rejoinUntil=0;SESS.clear();V=null;netBanner(false);history.replaceState(null,'',location.pathname+location.search);render();toast('المضيف طلّعك من الغرفة')}else if(d.t==='v'){if(waitIn){waitIn=false;netBanner(false)}if(rejoinUntil){const back=!!V;rejoinUntil=0;netBanner(false);shownPrompt=null;if(back)toast('رجعت للعبة ✔')}V=d.v;myIdx=V.me;render();if(V.ver!==VER&&!joinRoom.old){joinRoom.old=1;toast('نسختك ونسخة المضيف مختلفة. حدّثوا الصفحة عندكم كلكم',8000)}}else if(d.t==='toast')toast(d.m);else if(d.t==='err'){joinSeq++;rejoinUntil=0;SESS.clear();netBanner(false);setStatus('');toast(d.m);try{c.close()}catch(e){}}});
   c.on('close',()=>{if(my!==joinSeq)return;if(!rejoinUntil)rejoinUntil=Date.now()+180000;again()})});
  peer.on('disconnected',()=>{if(my!==joinSeq)return;setTimeout(()=>{try{if(my===joinSeq&&peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},1000)});
  peer.on('error',e=>{if(my!==joinSeq)return;clearTimeout(to);if(rejoinUntil)return again();setStatus('');toast(e.type==='peer-unavailable'?'ما لقينا الغرفة. تأكد من الرمز':'مشكلة في الاتصال: '+e.type)})}
@@ -605,6 +623,7 @@ function seatHTML(p,i,pos){const fl=flagsOf(p);
  <div class="info">${hcHTML(p.hc)}<span class="bankA" title="البنك"><b class="bn" data-p="${i}">${sumv(p.bank)}</b>${RS}</span>${fl?`<span>${fl}</span>`:''}</div><div class="lands" style="--s:${(n=>n>6?.24:n>4?.29:.36)(COLS.filter(c=>(p.sets[c]||[]).length).length)}">${stacksHTML(p,false)||'<span class="small">ما عنده أراضي</span>'}</div></div>`}
 const SLOTS={1:'t',2:'tt',3:'ltr',4:'lttr',5:'ltttr'};
 let logHidden=false;try{logHidden=localStorage.getItem('kashira-nolog')==='1'}catch(e){}
+const tallPhone=()=>matchMedia('(max-width:559px),(max-width:760px) and (min-height:521px)').matches,smallScr=()=>tallPhone()||innerHeight<=520;
 function renderGame(){$('#lobby').classList.add('hide');const g=$('#game');g.classList.remove('hide');const me=meP(),turnP=V.players[V.turn];
  const wait=V.waiting.filter(x=>x!==V.me).map(x=>esc(V.players[x].name));
  const n=V.players.length,opp=[];for(let k=1;k<n;k++)opp.push((V.me+k)%n);
@@ -626,13 +645,13 @@ function renderGame(){$('#lobby').classList.add('hide');const g=$('#game');g.cla
  {const prev=renderGame.banks||[],T=performance.now();V.players.forEach((p,k)=>{const now=sumv(p.bank),was=prev[k];if(was!=null&&was!==now){const cur=bankAnim[k]?bankVal(bankAnim[k],T):was;bankAnim[k]={a:cur,b:now,t0:T+Math.min(4000,500+(fxQ.length+(fxBusy?1:0))*1000)}}});renderGame.banks=V.players.map(p=>sumv(p.bank));bankTick()}
  {const prevH=renderGame.hand||[],H2=me.hand||[],T=performance.now();let n=0;if(renderGame.hand)H2.forEach(id=>{if(!prevH.includes(id))drawnAt[id]=T+350+n++*120});renderGame.hand=H2.slice();
   for(const id in drawnAt){if(T-drawnAt[id]>800){delete drawnAt[id];continue}const el=document.querySelector(`#hand .card[data-id="${id}"]`);if(el){el.classList.add('drawn');el.style.animationDelay=((drawnAt[id]-T)/1000).toFixed(3)+'s'}}}
- const hand=$('#hand');if(H.length>1){const W=hand.parentElement.clientWidth-(innerWidth>760?240:12),cw=hand.firstElementChild.offsetWidth;hand.style.setProperty('--ov',Math.max(22,Math.min(cw-24,(cw*H.length-W)/(H.length-1)))+'px')}
+ const hand=$('#hand');if(H.length>1){const zm=parseFloat(getComputedStyle(hand.firstElementChild).zoom)||1,W=(hand.parentElement.clientWidth-(tallPhone()?34:250))/zm,cw=108;hand.style.setProperty('--ov',Math.max(22,Math.min(cw-24,(cw*H.length-W)/(H.length-1)))+'px')}
  g.querySelectorAll('.hand .card').forEach(e=>e.onclick=()=>handClick(+e.dataset.id));
- g.querySelectorAll('.meseat .sc.click').forEach(e=>e.onclick=()=>flip(+e.dataset.id));
+ g.querySelectorAll('.meseat .sc.click').forEach(e=>e.onclick=ev=>{ev.stopPropagation();flip(+e.dataset.id)});$('#meseat').onclick=()=>seatDetail(V.me);$('#disc').onclick=showHist;
  g.querySelectorAll('.seat').forEach(e=>e.onclick=()=>seatDetail(+e.dataset.seat));
  const setLog=h=>{logHidden=h;try{localStorage.setItem('kashira-nolog',h?'1':'0')}catch(e){}render()};
- $('#logbtn').onclick=()=>{if(innerWidth<=760)$('.side').classList.add('open');else setLog(!logHidden)};
- $('#logx').onclick=()=>{if(innerWidth<=760)$('.side').classList.remove('open');else setLog(true)};
+ $('#logbtn').onclick=()=>{if(smallScr())$('.side').classList.add('open');else setLog(!logHidden)};
+ $('#logx').onclick=()=>{if(smallScr())$('.side').classList.remove('open');else setLog(true)};
  const end=$('#end');if(end)end.onclick=()=>send({t:'end'});$('#rules').onclick=showRules;
  $('#theme').onclick=()=>{light=!light;try{localStorage.setItem('kashira-theme',light?'light':'dark')}catch(e){}document.documentElement.classList.toggle('dark',!light);render()};
  $('#mute').onclick=()=>{muted=!muted;try{localStorage.setItem('kashira-mute',muted?'1':'0')}catch(e){}if(!muted)snd('coin');render()};
@@ -648,8 +667,7 @@ const pvEl=document.createElement('div');pvEl.className='pv hide';document.body.
 function pvShow(html,x,y){pvEl.innerHTML=html;pvEl.classList.remove('hide');const w=pvEl.offsetWidth,h=pvEl.offsetHeight;let L=x+18,T=y-h/2;if(L+w>innerWidth-8)L=x-w-18;T=Math.max(8,Math.min(innerHeight-h-8,T));pvEl.style.left=Math.max(8,L)+'px';pvEl.style.top=T+'px'}
 document.addEventListener('mousemove',e=>{if(!V||!V.started||matchMedia('(hover:none)').matches)return;const t=e.target.closest?e.target.closest('#disc, .lands .sc, #played .pc'):null;
  if(!t||document.querySelector('.ov:not(.hide)')){pvEl.classList.add('hide');return}
- if(t.id==='disc'){const d=(V.hist||[]).slice(0,6);if(!d.length){pvEl.classList.add('hide');return}const nm=x=>x===V.me?'أنت':esc(V.players[x].name),how=h=>h.as==='bank'?'بالبنك':h.as==='prop'?'أرض':h.to!=null?'على '+nm(h.to):'لعبها';
-  pvShow(`<div class="pvt">آخر الأوراق اللي انلعبت</div><div class="pvr">${d.map(h=>`<div class="pvi">${cardHTML(h.cid)}<span>${nm(h.by)}</span><small>${how(h)}</small></div>`).join('')}</div>`,e.clientX,e.clientY);return}
+ if(t.id==='disc'){const d=histHTML(6);if(!d){pvEl.classList.add('hide');return}pvShow(`<div class="pvt">آخر الأوراق اللي انلعبت</div><div class="pvr">${d}</div>`,e.clientX,e.clientY);return}
  const id=+(t.dataset.id||(t.querySelector('[data-id]')||{}).dataset?.id);if(isNaN(id)){pvEl.classList.add('hide');return}pvShow(`<div class="pvb">${cardHTML(id)}</div>`,e.clientX,e.clientY)});
 /* ===== timer ===== */
 let tmrAt=0,lastBeep=-1;
@@ -712,7 +730,7 @@ async function doFx(e){const back='<div class="flyback"></div>';
   case'pass':fly(back,anchor(e.from,'hand'),e.to==='disc'?anchor('disc'):anchor(e.to,'hand'),{s0:.9,s1:.9});await wait2(300);break;
   case'burn':snd('burn');await fly(`<div class="burnc">${cardHTML(e.cid)}</div>`,anchor(e.from,'hand'),anchor('disc'),{s0:.5,s1:.5,dur:1500});break;
   case'say':snd('alert');showSay(e);await wait2(700);break}}
-function render(){if(!V||!V.started){if(renderGame.won!=null){const ov=$('#pick');ov.classList.add('hide');ov.innerHTML=''}renderGame.won=renderGame.banks=renderGame.hand=renderGame.pt=renderGame.fulls=undefined;if(V)renderPrompt();return renderLobby()}renderGame()}
+function render(){if(!V){if(choose.cur)choose.cur(null);const p=$('#prompt');p.classList.add('hide');p.innerHTML='';shownPrompt=null}if(!V||!V.started){if(renderGame.won!=null){const ov=$('#pick');ov.classList.add('hide');ov.innerHTML=''}renderGame.won=renderGame.banks=renderGame.hand=renderGame.pt=renderGame.fulls=undefined;if(V)renderPrompt();return renderLobby()}renderGame()}
 
 /* choose modal */
 function choose(title,opts,o={}){return new Promise(res=>{const ov=$('#pick');ov.classList.remove('hide');
@@ -720,7 +738,7 @@ function choose(title,opts,o={}){return new Promise(res=>{const ov=$('#pick');ov
  const done=v=>{choose.cur=null;ov.classList.add('hide');ov.innerHTML='';res(v)};choose.cur=done;
  ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>done(opts[+b.dataset.k].value));$('#cx').onclick=()=>done(null)})}
 const others=()=>V.players.map((p,i)=>i).filter(i=>i!==V.me);
-const pickPlayer=(title,f=()=>true)=>{const l=others().filter(f);if(!l.length){toast('ما فيه لاعب يناسب');return Promise.resolve(null)}return choose(title,l.map(i=>({label:esc(V.players[i].name),value:i})))};
+const pickPlayer=(title,f=()=>true)=>{const l=others().filter(f);if(!l.length){toast('ما فيه لاعب يناسب');return Promise.resolve(null)}if(V.players.length===2)return Promise.resolve(l[0]);return choose(title,l.map(i=>{const p=V.players[i];return{label:esc(p.name),sub:`بنكه ${sumv(p.bank)} · مجموعاته ${fullN(p)} من ${V.need}`,value:i}}))};
 const pickLand=(title,ids)=>{if(!ids.length){toast('ما فيه أراضي تناسب');return Promise.resolve(null)}return choose(title,ids.map(id=>({html:cardHTML(id,'','',V.players.map(p=>colorOf(p,id)).find(Boolean)),value:id})),{cards:1})};
 const loose=P=>COLS.filter(c=>!full(P,c)).flatMap(c=>P.sets[c]||[]);
 async function handClick(id){const c=CARDS[id];
@@ -745,15 +763,25 @@ async function params(c,m){const me=meP(),k=c.key;const mine=COLS.filter(x=>rent
 function colorOpts(cols,skip){const me=meP();return cols.slice().sort((a,b)=>((me.sets[b]||[]).length>0)-((me.sets[a]||[]).length>0)).map(k=>{const n=(me.sets[k]||[]).filter(x=>x!==skip).length;
  return{label:`<i class="ti ${SETS[k].i}"></i> ${SETS[k].n}`,value:k,style:`background:${SETS[k].c};color:#fff`,sub:n?`عندك ${n} من ${SETS[k].size} · تنضم لها`:`مجموعة جديدة · تحتاج ${SETS[k].size}`}})}
 async function flip(id){const c=CARDS[id];const cs=c.kind==='wild'?c.colors:COLS;const col=await choose('انقلها لأي مجموعة؟',colorOpts(cs,id),{card:id,text:'اختر اللون اللي تبيها تنحسب عليه'});if(col)send({t:'flip',cid:id,color:col})}
-function fitFelt(){const f=$('#felt'),z=$('#fz');if(!f||!z)return;z.style.zoom=1;z.style.minHeight='';z.style.minHeight='';const cs=getComputedStyle(f),H=f.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),W=f.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
- const k=Math.max(.4,Math.min(1,H/z.scrollHeight,W/z.scrollWidth)),old=fitFelt.k||1,use=(k<old-.001||k>old+.04)?k:old;fitFelt.k=use;z.style.zoom=use;z.style.minHeight=(H/use)+'px'}
-addEventListener('resize',()=>{if(V&&V.started)fitFelt()});
+function fitFelt(){const f=$('#felt'),z=$('#fz');if(!f||!z)return;
+ /* measuring is slow, so do it only when the lands on the table or the screen changed */
+ const key=[f.clientWidth,f.clientHeight,($('#played .cap')||{textContent:''}).textContent.length>16,...V.players.map(p=>COLS.map(c=>(p.sets[c]||[]).length+(p.builds[c]||[]).length+(p.cams[c]!=null?1:0)).join('')+flagsOf(p).length)].join('|');
+ const put=()=>{z.style.zoom=fitFelt.k;z.style.minHeight=fitFelt.H/fitFelt.k+'px'};if(key===fitFelt.key&&fitFelt.k)return put();fitFelt.key=key;
+ z.style.zoom=1;z.style.minHeight='';const cs=getComputedStyle(f),H=f.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),W=f.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);fitFelt.H=H;
+ let k=Math.max(.3,Math.min(1,H/z.scrollHeight,W/z.scrollWidth));const old=fitFelt.k||1;
+ /* on phones the seats get wider as the table shrinks, so look for the largest size that really fits */
+ if(k<1&&smallScr()){let lo=k,hi=1;for(let n=0;n<7;n++){const m=(lo+hi)/2;z.style.width=W/m+'px';if(z.scrollHeight*m<=H&&z.scrollWidth*m<=W+1)lo=m;else hi=m}z.style.width='';k=lo}
+ fitFelt.k=(k<old-.001||k>old+.04)?k:old;put()}
+if(document.fonts)document.fonts.ready.then(()=>{fitFelt.key='';if(V&&V.started)fitFelt()});
+let rsT=0;addEventListener('resize',()=>{if(!V||!V.started)return;fitFelt();clearTimeout(rsT);rsT=setTimeout(()=>{if(V&&V.started){fitFelt.k=0;fitFelt.key='';render()}},250)});
+const histHTML=n=>{const nm=x=>x===V.me?'أنت':esc(V.players[x].name),how=h=>h.as==='bank'?'بالبنك':h.as==='prop'?'أرض':h.to!=null?'على '+nm(h.to):'لعبها';return (V.hist||[]).slice(0,n).map(h=>`<div class="pvi">${cardHTML(h.cid)}<span>${nm(h.by)}</span><small>${how(h)}</small></div>`).join('')};
+function showHist(){const h=histHTML(8);if(!h)return;const ov=$('#pick');pvEl.classList.add('hide');ov.classList.remove('hide');ov.innerHTML=`<div class="box hist"><h2>آخر الأوراق اللي انلعبت</h2><div class="grid">${h}</div><div class="opts"><button class="ghost" id="cx">سكّر</button></div></div>`;$('#cx').onclick=()=>{ov.classList.add('hide');ov.innerHTML=''}}
 function seatDetail(i){const p=V.players[i];const ov=$('#pick');ov.classList.remove('hide');
- ov.innerHTML=`<div class="box"><h2>${esc(p.name)}</h2><p>بالبنك ${sumv(p.bank)} · بيده ${p.hc} أوراق</p>${COLS.filter(c=>(p.sets[c]||[]).length).map(c=>`<h3 style="margin:8px 0 4px">${SETS[c].n} ${p.sets[c].length}/${SETS[c].size} · إيجار ${rentOf(p,c)}</h3><div class="grid" style="justify-content:flex-start">${p.sets[c].map(id=>miniHTML(id,c)).join('')}${(p.builds[c]||[]).map(b=>miniHTML(b,c)).join('')}</div>`).join('')||'<p>ما عنده أراضي</p>'}<div class="opts"><button class="ghost" id="cx">سكّر</button></div></div>`;
+ ov.innerHTML=`<div class="box"><h2>${esc(p.name)}</h2><p>${i===V.me?`ببنكك ${sumv(p.bank)} · مجموعاتك ${fullN(p)} من ${V.need}`:`بالبنك ${sumv(p.bank)} · بيده ${p.hc} أوراق · مجموعاته ${fullN(p)} من ${V.need}`}${flagsOf(p,i===V.me)?'<br>'+flagsOf(p,i===V.me):''}</p>${COLS.filter(c=>(p.sets[c]||[]).length).map(c=>`<h3 style="margin:8px 0 4px">${SETS[c].n} ${p.sets[c].length}/${SETS[c].size} · إيجار ${rentOf(p,c)}</h3><div class="grid" style="justify-content:flex-start">${p.sets[c].map(id=>miniHTML(id,c)).join('')}${(p.builds[c]||[]).map(b=>miniHTML(b,c)).join('')}${p.cams[c]!=null?miniHTML(p.cams[c],c):''}</div>`).join('')||`<p>${i===V.me?'ما عندك أراضي للحين':'ما عنده أراضي'}</p>`}<div class="opts"><button class="ghost" id="cx">سكّر</button></div></div>`;
  $('#cx').onclick=()=>{ov.classList.add('hide');ov.innerHTML=''}}
 
 /* server prompts */
-let shownPrompt=null,psel=[];
+let shownPrompt=null,psel=[];const KO={joker:0,wild:1,prop:2,action:3,money:4};
 function renderPrompt(){const s=V.prompt,ov=$('#prompt');if(!s){ov.classList.add('hide');ov.innerHTML='';shownPrompt=null;return}if(shownPrompt===s.id)return;shownPrompt=s.id;psel=[];ov.classList.remove('hide');ov.classList.remove('timed');void ov.offsetWidth;if(s.ms){ov.style.setProperty('--pms',s.ms+'ms');ov.classList.add('timed')}
  const reply=a=>{ov.classList.add('hide');send({t:'resp',id:s.id,a})};const me=meP();let h='';
  if(s.k==='respond'||s.k==='counter'||s.k==='hadool'){const L={accept:'تمام',no:'ما يمشي 🚫',half:'رد الجميل (ادفع النص)',third:'انت ادفع!'};
@@ -762,9 +790,9 @@ function renderPrompt(){const s=V.prompt,ov=$('#prompt');if(!s){ov.classList.add
   ov.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(s.k!=='respond')return reply(v);if(v!=='third')return reply({c:v});
    const tp=V.players.map((p,i)=>i).filter(i=>i!==V.me&&i!==s.from);$('#thirds').innerHTML='<p style="width:100%">مين يدفع النص عنك؟</p>'+tp.map(i=>`<button data-p="${i}">${esc(V.players[i].name)}</button>`).join('');$('#thirds').querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>reply({c:'third',p:+x.dataset.p}))});return}
  if(s.k==='pay'){const all=[...me.bank.map(id=>[id,null]),...COLS.flatMap(c=>(me.sets[c]||[]).map(id=>[id,c]))].filter(([id])=>CARDS[id].value>0);
-  const draw=()=>{const tot=sumv(psel);ov.innerHTML=`<div class="box"><h2>ادفع ${s.amt}</h2><p>${s.to==null?'للمقبرة':'لـ'+esc(V.players[s.to].name)}. اختر من بنكك أو أراضيك. ما فيه باقي.</p><div class="grid">${all.map(([id,c])=>c?miniHTML(id,c,psel.includes(id)?'sel':''):`<div class="mini ${psel.includes(id)?'sel':''}" data-id="${id}" style="--c:#3b6d11"><div class="mb"><i class="ti ti-cash"></i><span>${CARDS[id].value}</span></div><div class="mn">${CARDS[id].kind==='money'?'فلوس':esc(CARDS[id].name)}</div></div>`).join('')}</div><div class="opts"><button id="pp" ${tot>=s.amt?'':'disabled'}>ادفع ${tot}</button><button class="ghost" id="pa">اختار عني</button></div></div>`;
+  const draw=()=>{const tot=sumv(psel);ov.innerHTML=`<div class="box"><h2>ادفع ${s.amt}</h2><p>${s.to==null?'للمقبرة':'لـ'+esc(V.players[s.to].name)}${s.why?' · '+esc(s.why):''}. اختر من بنكك أو أراضيك. ما فيه باقي.</p><div class="grid">${all.map(([id,c])=>c?miniHTML(id,c,psel.includes(id)?'sel':''):`<div class="mini ${psel.includes(id)?'sel':''}" data-id="${id}" style="--c:#3b6d11"><div class="mb"><i class="ti ti-cash"></i><span>${CARDS[id].value}</span></div><div class="mn">${CARDS[id].kind==='money'?'فلوس':esc(CARDS[id].name)}</div></div>`).join('')}</div><div class="opts"><button id="pp" ${tot>=s.amt?'':'disabled'}>ادفع ${tot}</button><button class="ghost" id="pa">اختار عني</button></div></div>`;
    ov.querySelectorAll('.grid [data-id]').forEach(e=>e.onclick=()=>{const id=+e.dataset.id;psel=psel.includes(id)?psel.filter(x=>x!==id):[...psel,id];draw()});$('#pp').onclick=()=>reply(psel);$('#pa').onclick=()=>reply([])};draw();return}
- if(s.k==='pick'||s.k==='peek'){ov.innerHTML=`<div class="box"><h2>${esc(s.title)}</h2><div class="grid">${s.cards.map(id=>cardHTML(id)).join('')||'<p>ما فيه أوراق</p>'}</div>${s.k==='peek'?'<div class="opts"><button id="ok">تمام</button></div>':''}</div>`;
+ if(s.k==='pick'||s.k==='peek'){ov.innerHTML=`<div class="box"><h2>${esc(s.title)}</h2><div class="grid ${s.cards.length>9?'many':''}">${(s.cards.length>9?s.cards.slice().sort((a,b)=>KO[CARDS[a].kind]-KO[CARDS[b].kind]||CARDS[b].value-CARDS[a].value):s.cards).map(id=>cardHTML(id)).join('')||'<p>ما فيه أوراق</p>'}</div>${s.k==='peek'?'<div class="opts"><button id="ok">تمام</button></div>':''}</div>`;
   if(s.k==='peek')$('#ok').onclick=()=>reply('ok');else ov.querySelectorAll('.grid .card').forEach(e=>e.onclick=()=>reply(+e.dataset.id));return}
  if(s.k==='bid'){ov.innerHTML=`<div class="box"><h2>مزايدة</h2><p>${esc(s.text)}</p><div class="grid">${cardHTML(s.card)}</div><p>بنكك ${s.max}. اكتب 0 إذا ما تبي.</p><input id="bv" type="number" min="0" max="${s.max}" step="1" value="0" inputmode="numeric"><div class="opts"><button id="bo">زاود</button></div></div>`;
   $('#bo').onclick=()=>{const v=Math.floor(+$('#bv').value||0);if(v<0||v>s.max)return toast('المبلغ لازم بين 0 و'+s.max);reply(v)};return}
