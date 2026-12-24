@@ -209,7 +209,7 @@ html.dark .aw{background:#ffffff0a}
 .rules h3{margin:14px 0 4px}
 @media(max-width:760px){#game{grid-template-columns:1fr}
 .side{display:none;position:fixed;left:0;top:0;bottom:0;width:80%;z-index:15;box-shadow:0 0 30px #000}.side.open{display:flex}#game.nolog .side.open{display:flex}
-.felt{border-radius:22px;border-width:6px;padding:6px;margin:4px 6px 0}.fz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:space-between}.top{padding:4px 8px;gap:6px}
+.felt{border-radius:22px;border-width:6px;padding:15px 6px 6px;margin:4px 6px 0}.seat .who>span:not(.av):not(.stars){overflow:hidden;text-overflow:ellipsis}.seat .stars{font-size:0;flex:none}.seat .stars small{font-size:13px;color:var(--gold)}.seat .stars small::before{content:'★ '}.fz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:space-between}.top{padding:4px 8px;gap:6px}
 .seats,.mid,.botrow{display:contents}
 .seat,.meseat{max-width:none!important}
 .center{order:5;grid-column:1/-1;margin:10px 0}.botrow .meseat{order:6;grid-column:1/-1}
@@ -279,7 +279,7 @@ const ACTS=[
  ['mix','خلطة','ti-arrows-shuffle','#378add',2,2,'كل لاعب يمرر ورقة من يده للي بعده'],
  ['camera','كاميرات مراقبة','ti-device-cctv','#26215c',3,2,'حطها على مجموعة كاملة، وأول استحواذ عليها ينلغي'],
  ['guard','حارس أمن','ti-shield-half','#0c447c',3,2,'يحمي كل أراضيك من أول محاولة سرقة، وبعدها ينحرق'],
- ['elec','فاتورة كهرباء','ti-bulb','#d85a30',2,2,'كل لاعب بنكه 15 أو أكثر يدفع 3 للمقبرة'],
+ ['elec','فاتورة كهرباء','ti-bulb','#d85a30',2,2,'كل لاعب غيرك بنكه 15 أو أكثر يدفع 3 للمقبرة'],
  ['hadool','هدّول اللعب','ti-ban','#3b6d11',4,2,'ألغِ أكشن بين لاعبين ثانيين'],
  ['auction','مزاد','ti-gavel','#712b13',4,2,'كل لاعب يحط أرض بالمزاد، الكل يزاود، والفلوس تروح للمقبرة'],
  ['bribe','رشوة','ti-cash-banknote','#5f5e5a',2,2,'ادفع 30% من بنكك لأفقر لاعب واسحب ورقتين']
@@ -314,7 +314,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide')
 /* ================= HOST: GAME ENGINE ================= */
 let G=null,busy=false,seq=0;const waiters={};
 function newLobby(code){return{code,started:false,last:null,fx:[],fxn:0,players:[],hist:[],deck:[],discard:[],turn:0,moves:0,rush:0,log:[],prompts:{},winner:null,peeks:{}}}
-function addPlayer(name,tok,bot){G.players.push({name:String(name).slice(0,16)||'لاعب',token:tok,bot:!!bot,online:true,hand:[],bank:[],sets:{},builds:{},cams:{},guard:null,noDraw:false,noRent:false,halfRent:false,loan:null});return G.players.length-1}
+function addPlayer(name,tok,bot){let nm=String(name).trim().slice(0,16)||'لاعب';for(let k=2,b=nm;G.players.some(p=>p.name===nm);k++)nm=b.slice(0,13)+' '+k;G.players.push({name:nm,token:tok,bot:!!bot,online:true,hand:[],bank:[],sets:{},builds:{},cams:{},guard:null,noDraw:false,noRent:false,halfRent:false,loan:null});return G.players.length-1}
 const L=m=>{G.log.unshift(m);G.log.length=Math.min(G.log.length,40)};
 const N=i=>G.players[i].name;
 function stat(i,k,v=1){if(typeof i!=='number'||!G.players[i]||!G.started)return;G.stats=G.stats||{};const s=G.stats[i]=G.stats[i]||{};s[k]=(s[k]||0)+v}
@@ -324,12 +324,15 @@ const pause=ms=>{sync();return sleep(ms)};
 const PI=P=>G.players.indexOf(P);
 function draw(P,n){let d=0;for(let k=0;k<n;k++){if(!G.deck.length){if(!G.discard.length)break;G.deck=shuffle(G.discard);G.discard=[];L('انخلطت المقبرة وصارت كومة جديدة')}P.hand.push(G.deck.pop());d++}if(d&&G.started)fx({t:'draw',to:PI(P),k:d})}
 const has=(i,k)=>G.players[i].hand.some(c=>CARDS[c].key===k);
+const nextLn=()=>G.ln=(G.ln||(G.last?G.last.n:0))+1;
 function addHist(cid,by,as,to){G.hist=G.hist||[];G.hist.unshift({cid,by,as,to});if(G.hist.length>8)G.hist.length=8}
-function spend(i,k){const P=G.players[i],j=P.hand.findIndex(c=>CARDS[c].key===k);if(j>=0){const id=P.hand.splice(j,1)[0];G.discard.push(id);G.last={cid:id,by:i,as:'use',n:(G.last?G.last.n:0)+1};addHist(id,i,'use',null);fx({t:'play',from:i,cid:id,ln:G.last.n});fx({t:'disc',cid:id,wait:900})}}
+function spend(i,k){const P=G.players[i],j=P.hand.findIndex(c=>CARDS[c].key===k);if(j>=0){const id=P.hand.splice(j,1)[0];G.discard.push(id);G.last={cid:id,by:i,as:'use',n:nextLn()};addHist(id,i,'use',null);fx({t:'play',from:i,cid:id,ln:G.last.n});fx({t:'disc',cid:id,wait:900})}}
 function removeLand(P,cid){const col=colorOf(P,cid);if(!col)return null;const a=P.sets[col];a.splice(a.indexOf(cid),1);if(!a.length){delete P.sets[col];(P.builds[col]||[]).forEach(b=>P.bank.push(b));delete P.builds[col];if(P.cams[col]!=null){G.discard.push(P.cams[col]);delete P.cams[col]}}return col}
 function addLand(P,cid,pref){const c=CARDS[cid];let col=c.kind==='prop'?c.color:c.kind==='wild'?(c.colors.includes(pref)?pref:c.colors[0]):(SETS[pref]?pref:(COLS.find(k=>(P.sets[k]||[]).length)||'brown'));(P.sets[col]=P.sets[col]||[]).push(cid)}
 function give(F,T,ids){const fi=PI(F),ti=T?PI(T):null;for(const id of ids){const b=F.bank.indexOf(id);if(b>=0){F.bank.splice(b,1);T?T.bank.push(id):G.discard.push(id);fx({t:'pay',from:fi,to:ti,cid:id,src:'bank'});continue}const col=removeLand(F,id);if(col){T?addLand(T,id,col):G.discard.push(id);fx({t:'pay',from:fi,to:ti,cid:id,src:'lands',land:1})}}}
-function autoPay(P,amt){const bank=[...P.bank].filter(i=>CARDS[i].value>0).sort((a,b)=>CARDS[a].value-CARDS[b].value);const one=bank.find(i=>CARDS[i].value>=amt);if(one!=null)return[one];const out=[];let s=0;for(const i of [...bank].reverse()){if(s>=amt)break;out.push(i);s+=CARDS[i].value}if(s<amt){const lands=[...looseLands(P),...COLS.filter(c=>full(P,c)).flatMap(c=>P.sets[c])].filter(i=>CARDS[i].value>0).sort((a,b)=>CARDS[a].value-CARDS[b].value);for(const i of lands){if(s>=amt)break;out.push(i);s+=CARDS[i].value}}return out}
+function cheapest(ids,amt){let dp=new Map([[0,[]]]);for(const id of ids){const v=CARDS[id].value;for(const[t,l]of[...dp])if(t<amt){const o=dp.get(t+v);if(!o||o.length>l.length+1)dp.set(t+v,[...l,id])}}const k=[...dp.keys()].filter(t=>t>=amt).sort((a,b)=>a-b)[0];return k==null?null:dp.get(k)}
+/* smallest overpay; bank first, then loose lands, and complete sets only as a last resort */
+function autoPay(P,amt){let out=[];for(const g of[P.bank,looseLands(P),COLS.filter(c=>full(P,c)).flatMap(c=>P.sets[c])]){const ids=g.filter(i=>CARDS[i].value>0),b=cheapest(ids,amt-sumv(out));if(b){let tot=sumv(out)+sumv(b);out=out.slice().sort((x,y)=>CARDS[y].value-CARDS[x].value).filter(i=>{if(tot-CARDS[i].value>=amt){tot-=CARDS[i].value;return false}return true});return out.concat(b)}out=out.concat(ids)}return out}
 function sync(){if(sync.q)return;sync.q=true;queueMicrotask(()=>{sync.q=false;checkWin();if(isHost)saveSnap();for(const i in conns){const c=conns[i];try{c&&c.open&&c.send({t:'v',v:viewFor(+i)})}catch(e){}}V=viewFor(myIdx);render()})}
 function audit(){if(!AUTO||!G.started||busy)return;const all=[...G.deck,...G.discard];const pend=Object.values(G.prompts).flatMap(x=>x.k==='pick'&&x.title==='اختر ورقة وحدة'?x.cards:[]);G.players.forEach(p=>{all.push(...p.hand,...p.bank,...Object.values(p.sets).flat(),...Object.values(p.builds).flat(),...Object.values(p.cams));if(p.guard!=null)all.push(p.guard)});const ids=all.concat(pend);const seen=new Set(ids);if(ids.length!==CARDS.length||seen.size!==CARDS.length){const e='AUDIT '+ids.length+' uniq '+seen.size;if(!audit.last||audit.last!==e){audit.last=e;console.error(e,G.log.slice(0,4).join(' / '))}}}
 const NEED=()=>3+Math.max(0,6-G.players.length);
@@ -340,6 +343,7 @@ function answer(i,id,a){const w=waiters[i];if(!w||w.id!==id)return;delete waiter
 function tell(i,m){if(i===myIdx)toast(m);else{const c=conns[i];try{c&&c.open&&c.send({t:'toast',m})}catch(e){}}}
 
 async function targeted(ai,ti,label,o={}){
+ if(G.winner!=null)return{cancelled:true};
  let amt=o.amt||0;fx({t:'say',from:ai,to:ti,text:label+(amt?` · يطلب ${amt}`:'')});await pause(1600);
  if(o.single){const hs=G.players.map((p,i)=>i).filter(i=>i!==ai&&i!==ti&&has(i,'hadool'));
   if(hs.length){const ans=await Promise.all(hs.map(i=>ask(i,{k:'hadool',text:`${N(ai)} لعب «${label}» على ${N(ti)}. تلعب «هدّول اللعب» وتلغيها؟`})));
@@ -353,10 +357,10 @@ async function targeted(ai,ti,label,o={}){
  if(a.c==='half'&&has(ti,'half')){spend(ti,'half');amt=Math.ceil(amt/2);L(`${N(ti)} لعب «رد الجميل» ويدفع ${amt} بس`)}
  if(a.c==='third'&&has(ti,'payOther')&&Number.isInteger(a.p)&&a.p!==ai&&a.p!==ti&&G.players[a.p]){spend(ti,'payOther');L(`${N(ti)} لعب «انت ادفع!» على ${N(a.p)}`);return{cancelled:false,amt,third:a.p}}
  return{cancelled:false,amt}}
-async function collect(fi,ti,amt,why){const F=G.players[fi];if(amt<=0)return;const all=assets(F);if(!all.length){L(`${N(fi)} ما عنده شي يدفعه`);return}
- let ids;if(sumv(all)<=amt)ids=all;else{const a=await ask(fi,{k:'pay',amt,to:ti,why});ids=Array.isArray(a)?[...new Set(a)].filter(i=>all.includes(i)):[];if(sumv(ids)<amt){const rest={...F,bank:F.bank.filter(i=>!ids.includes(i)),sets:Object.fromEntries(COLS.map(c=>[c,(F.sets[c]||[]).filter(i=>!ids.includes(i))]))};ids=ids.concat(autoPay(rest,amt-sumv(ids)))}}
- give(F,ti==null?null:G.players[ti],ids);L(`${N(fi)} دفع ${sumv(ids)} ${ti==null?'للمقبرة':'لـ'+N(ti)}`);await pause(Math.min(3000,500+ids.length*550))}
-async function charge(ai,ti,amt,label,single){const r=await targeted(ai,ti,label,{amt,single});if(r.cancelled)return false;let a=r.amt;if(r.third!=null){const t=Math.ceil(a/2);await collect(r.third,ai,t);a-=t}await collect(ti,ai,a);return true}
+async function collect(fi,ti,amt,why){const F=G.players[fi];if(amt<=0||G.winner!=null)return 0;const all=assets(F);if(!all.length){L(`${N(fi)} ما عنده شي يدفعه`);return 0}
+ let ids;if(sumv(all)<=amt)ids=all;else{const a=await ask(fi,{k:'pay',amt,to:ti,why});if(G.winner!=null)return 0;ids=Array.isArray(a)?[...new Set(a)].filter(i=>all.includes(i)):[];if(sumv(ids)<amt){const rest={...F,bank:F.bank.filter(i=>!ids.includes(i)),sets:Object.fromEntries(COLS.map(c=>[c,(F.sets[c]||[]).filter(i=>!ids.includes(i))]))};ids=ids.concat(autoPay(rest,amt-sumv(ids)))}}
+ give(F,ti==null?null:G.players[ti],ids);L(`${N(fi)} دفع ${sumv(ids)} ${ti==null?'للمقبرة':'لـ'+N(ti)}`);await pause(Math.min(3000,500+ids.length*550));return sumv(ids)}
+async function charge(ai,ti,amt,label,single,payee=ai){const r=await targeted(ai,ti,label,{amt,single});if(r.cancelled)return 0;let a=r.amt,got=0;if(r.third!=null){const t=Math.ceil(a/2);got+=await collect(r.third,payee,t);a-=t}return got+await collect(ti,payee,a)}
 function guarded(T,col){if(col&&T.cams[col]!=null){G.discard.push(T.cams[col]);delete T.cams[col];return'الكاميرات'}if(T.guard!=null){G.discard.push(T.guard);T.guard=null;return'حارس الأمن'}return null}
 
 function check(i,m){const P=G.players[i],c=CARDS[m.cid];if(!c||!P.hand.includes(m.cid))return'الورقة مو في يدك';const T=Number.isInteger(m.target)&&m.target!==i?G.players[m.target]:null;
@@ -378,7 +382,7 @@ function check(i,m){const P=G.players[i],c=CARDS[m.cid];if(!c||!P.hand.includes(
   case'give':return P.hand.length>1||T.hand.length?null:'ما فيه أوراق';
  }return null}
 
-async function play(i,m){const err=check(i,m);if(err)return tell(i,err);const P=G.players[i],c=CARDS[m.cid];P.hand.splice(P.hand.indexOf(m.cid),1);G.moves--;G.last={cid:m.cid,by:i,as:m.as,to:Number.isInteger(m.target)&&m.target!==i?m.target:null,n:(G.last?G.last.n:0)+1};addHist(m.cid,i,m.as,G.last.to);fx({t:'play',from:i,cid:m.cid,ln:G.last.n});await pause(m.as==='use'?3000:3600);
+async function play(i,m){const err=check(i,m);if(err)return tell(i,err);const P=G.players[i],c=CARDS[m.cid];P.hand.splice(P.hand.indexOf(m.cid),1);G.moves--;G.last={cid:m.cid,by:i,as:m.as,to:Number.isInteger(m.target)&&m.target!==i?m.target:null,n:nextLn()};addHist(m.cid,i,m.as,G.last.to);fx({t:'play',from:i,cid:m.cid,ln:G.last.n});await pause(m.as==='use'?3000:3600);
  if(m.as==='bank'){P.bank.push(m.cid);fx({t:'bank',to:i,cid:m.cid});L(`${N(i)} حط ${c.kind==='money'?c.value+' ريال':'«'+c.name+'»'} في البنك`);return}
  if(m.as==='prop'){addLand(P,m.cid,m.color);fx({t:'land',to:i,cid:m.cid});L(`${N(i)} حط ${c.name} (${SETS[colorOf(P,m.cid)].n})`);return}
  const k=c.key,t=m.target,T=G.players[t],others=G.players.map((p,j)=>j).filter(j=>j!==i);let keep=false;
@@ -391,7 +395,7 @@ async function play(i,m){const err=check(i,m);if(err)return tell(i,err);const P=
   case'bday':for(const j of others)await charge(i,j,2,c.name,false);break;
   case'fine3':await charge(i,t,3,c.name,true);break;
   case'debt5':await charge(i,t,5,c.name,true);break;
-  case'loan':if(await charge(i,t,4,c.name,true))P.loan={to:t,amt:2};break;
+  case'loan':{const got=await charge(i,t,4,c.name,true);if(got>0)P.loan=[].concat(P.loan||[],{to:t,amt:Math.min(2,got)});break}
   case'steal':case'stealSet':case'swap':{const r=await targeted(i,t,c.name,{single:true});if(r.cancelled)break;const g=guarded(T,k==='stealSet'?m.color:null);if(g){L(`${g} حمت أراضي ${N(t)}`);break}
    if(k==='steal'){if(!colorOf(T,m.card))break;const col=removeLand(T,m.card);addLand(P,m.card,col);fx({t:'move',from:t,to:i,cid:m.card})}
    else if(k==='stealSet'){if(!full(T,m.color))break;const ids=T.sets[m.color],bs=T.builds[m.color]||[];delete T.sets[m.color];delete T.builds[m.color];ids.forEach(x=>{addLand(P,x,m.color);fx({t:'move',from:t,to:i,cid:x})});if(bs.length)P.builds[m.color]=(P.builds[m.color]||[]).concat(bs)}
@@ -399,7 +403,7 @@ async function play(i,m){const err=check(i,m);if(err)return tell(i,err);const P=
   case'build3':case'build5':(P.builds[m.color]=P.builds[m.color]||[]).push(m.cid);keep=true;break;
   case'camera':P.cams[m.color]=m.cid;keep=true;break;
   case'guard':P.guard=m.cid;keep=true;break;
-  case'sale':{const bids=await Promise.all(others.map(j=>ask(j,{k:'bid',card:m.mine,owner:i,max:sumv(G.players[j].bank),text:`${N(i)} يبيع هالأرض. كم تدفع فيها؟`})));let best=-1,bv=0;others.forEach((j,x)=>{const b=Math.min(Math.max(0,Math.floor(+bids[x]||0)),sumv(G.players[j].bank));if(b>bv){bv=b;best=j}});
+  case'sale':{const bids=await Promise.all(others.map(j=>!sumv(G.players[j].bank)?0:ask(j,{k:'bid',card:m.mine,owner:i,max:sumv(G.players[j].bank),text:`${N(i)} يبيع هالأرض. كم تدفع فيها؟`})));let best=-1,bv=0;others.forEach((j,x)=>{const b=Math.min(Math.max(0,Math.floor(+bids[x]||0)),sumv(G.players[j].bank));if(b>bv){bv=b;best=j}});
    if(best<0){L('ما أحد زاود على الأرض');break}if(!colorOf(P,m.mine))break;await collect(best,i,bv);const col=removeLand(P,m.mine);addLand(G.players[best],m.mine,col);fx({t:'move',from:i,to:best,cid:m.mine});L(`${N(best)} اشترى الأرض بـ${bv}`);break}
   case'guest':if(!(await targeted(i,t,c.name,{single:true})).cancelled)T.halfRent=true;break;
   case'jam':if(!(await targeted(i,t,c.name,{single:true})).cancelled)T.noDraw=true;break;
@@ -412,19 +416,19 @@ async function play(i,m){const err=check(i,m);if(err)return tell(i,err);const P=
   case'give':{const r=await targeted(i,t,c.name,{single:true});if(r.cancelled)break;const [a,b]=await Promise.all([P.hand.length?ask(i,{k:'pick',title:`اختر ورقة تعطيها ${N(t)}`,cards:[...P.hand]}):null,T.hand.length?ask(t,{k:'pick',title:`اختر ورقة تعطيها ${N(i)}`,cards:[...T.hand]}):null]);
    const x=P.hand.includes(a)?a:P.hand[0],y=T.hand.includes(b)?b:T.hand[0];if(x!=null){P.hand.splice(P.hand.indexOf(x),1)}if(y!=null){T.hand.splice(T.hand.indexOf(y),1)}if(x!=null){T.hand.push(x);fx({t:'pass',from:i,to:t})}if(y!=null){P.hand.push(y);fx({t:'pass',from:t,to:i})}break}
   case'mix':{const n=G.players.length,ps=G.players.map((p,j)=>j).filter(j=>G.players[j].hand.length);const ans=await Promise.all(ps.map(j=>ask(j,{k:'pick',title:`اختر ورقة تمررها لـ${N((j+1)%n)}`,cards:[...G.players[j].hand]})));const moved=ps.map((j,x)=>{const H=G.players[j].hand,id=H.includes(ans[x])?ans[x]:H[0];H.splice(H.indexOf(id),1);return[j,id]});moved.forEach(([j,id])=>{G.players[(j+1)%n].hand.push(id);fx({t:'pass',from:j,to:(j+1)%n})});break}
-  case'elec':for(const j of others)if(sumv(G.players[j].bank)>=15){const r=await targeted(i,j,c.name,{amt:3});if(!r.cancelled)await collect(j,null,r.amt)}break;
+  case'elec':for(const j of others)if(sumv(G.players[j].bank)>=15)await charge(i,j,3,c.name,false,null);break;
   case'bribe':{const amt=Math.round(sumv(P.bank)*0.3);const poor=others.slice().sort((a,b)=>sumv(G.players[a].bank)-sumv(G.players[b].bank))[0];if(amt>0&&poor!=null){const ids=autoPay({...P,sets:{}},amt);give(P,G.players[poor],ids);L(`${N(i)} دفع ${sumv(ids)} لـ${N(poor)}`)}draw(P,2);break}
   case'auction':{const ps=G.players.map((p,j)=>j).filter(j=>looseLands(G.players[j]).length);const offers=await Promise.all(ps.map(j=>ask(j,{k:'pick',title:'المزاد: اختر أرض تحطها بالمزاد',cards:looseLands(G.players[j])})));
    for(let x=0;x<ps.length;x++){const o=ps[x],O=G.players[o];const lot=looseLands(O).includes(offers[x])?offers[x]:looseLands(O)[0];if(lot==null||G.winner!=null)continue;const all=G.players.map((p,j)=>j);
-    const bids=await Promise.all(all.map(j=>ask(j,{k:'bid',card:lot,owner:o,max:sumv(G.players[j].bank),text:`مزاد على ${CARDS[lot].name} (حق ${N(o)}). الفلوس تروح للمقبرة`})));let best=o,bv=0;all.forEach(j=>{const b=Math.min(Math.max(0,Math.floor(+bids[j]||0)),sumv(G.players[j].bank));if(b>bv||(b===bv&&b>0&&j===o)){bv=b;best=j}});
+    const bids=await Promise.all(all.map(j=>!sumv(G.players[j].bank)?0:ask(j,{k:'bid',card:lot,owner:o,max:sumv(G.players[j].bank),text:`مزاد على ${CARDS[lot].name} (حق ${N(o)}). الفلوس تروح للمقبرة`})));let best=o,bv=0;all.forEach(j=>{const b=Math.min(Math.max(0,Math.floor(+bids[j]||0)),sumv(G.players[j].bank));if(b>bv||(b===bv&&b>0&&j===o)){bv=b;best=j}});
     if(bv>0){await collect(best,null,bv);if(best!==o&&colorOf(O,lot)){const col=removeLand(O,lot);addLand(G.players[best],lot,col);fx({t:'move',from:o,to:best,cid:lot})}L(`${N(best)} رسى عليه المزاد على ${CARDS[lot].name} بـ${bv}`)}else L(`ما أحد زاود على ${CARDS[lot].name}`)}break}
  }
  if(!keep){G.discard.push(m.cid);fx({t:'disc',cid:m.cid})}else fx({t:'land',to:i,cid:m.cid})}
 
 async function startTurn(){const i=G.turn,P=G.players[i];G.moves=3;G.tn=(G.tn||0)+1;G.rush=0;L(`دور ${N(i)}`);
- if(P.loan){const l=P.loan;P.loan=null;L(`${N(i)} يرجّع السلفة`);await collect(i,l.to,l.amt)}
+ if(P.loan){const ls=[].concat(P.loan);P.loan=null;for(const l of ls){L(`${N(i)} يرجّع السلفة لـ${N(l.to)}`);await collect(i,l.to,l.amt)}}
  if(P.noDraw){P.noDraw=false;L(`${N(i)} ما سحب بسبب «زحمة طريق»`)}else draw(P,P.hand.length?2:5);
- G.tleft=TURN_MS;G.trun=false;sync();if(P.bot)setTimeout(()=>botTurn(i),AUTO?30:900)}
+ G.tleft=TURN_MS;G.trun=false;sync();if(P.bot){const g=G;setTimeout(()=>{if(G===g)botTurn(i)},AUTO?30:900)}}
 async function endTurn(){const i=G.turn,P=G.players[i];
  if(P.hand.length>8){const burnt=[];while(P.hand.length>8){const id=P.hand.splice(Math.floor(Math.random()*P.hand.length),1)[0];G.discard.push(id);burnt.push(CARDS[id].name);fx({t:'burn',from:i,cid:id})}L(`🔥 احترقت ${burnt.length>1?burnt.length+' أوراق':'ورقة'} من يد ${N(i)} (${burnt.join('، ')}) لأن معه أكثر من 8`);await pause(900)}
  P.noRent=false;P.halfRent=false;G.turn=(i+1)%G.players.length;await startTurn()}
@@ -437,9 +441,9 @@ async function intent(i,m){if(!G||!m)return;
  if(m.t==='resp')return answer(i,m.id,m.a);
  if(!G.started||G.winner!=null||i!==G.turn)return;
  if(m.t==='play'){if(busy)return tell(i,'استنى شوي');await lock(async()=>{await play(i,m);sync();if(G.winner==null&&G.turn===i&&G.moves<=0)await endTurn()})}
- if(m.t==='end')await lock(endTurn);
+ if(m.t==='end'){if(busy)return tell(i,'استنى شوي');await lock(endTurn)}
  if(m.t==='flip'&&!busy){const P=G.players[i],c=CARDS[m.cid];if(!c||!colorOf(P,m.cid))return;if(c.kind==='wild'&&!c.colors.includes(m.color))return;if(c.kind==='joker'&&!SETS[m.color])return;if(c.kind==='prop')return;removeLand(P,m.cid);addLand(P,m.cid,m.color);sync()}}
-function startGame(){if(!tick.on){tick.on=setInterval(tick,250)}if(location.search.includes('autotest'))G.players.forEach(p=>p.bot=true);shuffle(G.players);G.started=true;G.deck=shuffle(CARDS.map(c=>c.id));G.players.forEach(p=>draw(p,5));G.turn=0;G.t0=Date.now();G.tn=0;G.stats={};myIdx=G.players.findIndex(p=>p.token===token);for(const k in conns)delete conns[k];peerConns.forEach(c=>{const j=G.players.findIndex(p=>p.token===c.tok);if(j>=0)conns[j]=c});lock(startTurn)}
+function startGame(){if(!tick.on){tick.on=setInterval(tick,250)}if(location.search.includes('autotest'))G.players.forEach(p=>p.bot=true);shuffle(G.players);G.deck=shuffle(CARDS.map(c=>c.id));G.players.forEach(p=>draw(p,5));G.started=true;G.turn=0;G.t0=Date.now();G.tn=0;G.stats={};myIdx=G.players.findIndex(p=>p.token===token);for(const k in conns)delete conns[k];peerConns.forEach(c=>{const j=G.players.findIndex(p=>p.token===c.tok);if(j>=0)conns[j]=c});lock(startTurn)}
 
 /* ================= BOTS ================= */
 const botNames=['أبو فهد','بوت سعود','أم نايف','بوت مشعل','أبو ريان'];
@@ -450,21 +454,33 @@ function randomUse(i){const P=G.players[i];const os=G.players.map((p,j)=>j).filt
   if(CARDS[id].key==='stealSet')m.color=pickR(COLS.filter(c=>full(T,c)).concat(['x']));if(CARDS[id].key==='rent2')m.color=pickR(CARDS[id].colors);if(!check(i,m))return m}}return null}
 function botChoose(i){const P=G.players[i],H=P.hand.map(x=>CARDS[x]);
  if(location.search.includes('autotest')&&Math.random()<.6){const r=randomUse(i);if(r)return r}
- const land=H.find(isLand);if(land){const pref=land.kind==='wild'?land.colors.slice().sort((a,b)=>(P.sets[b]||[]).length-(P.sets[a]||[]).length)[0]:COLS.slice().sort((a,b)=>(P.sets[b]||[]).length-(P.sets[a]||[]).length)[0];return{cid:land.id,as:'prop',color:pref}}
- if(!P.noRent){const r=H.find(c=>c.key==='rent2'&&c.colors.some(k=>rentOf(P,k)>0));if(r){const col=r.colors.slice().sort((a,b)=>rentOf(P,b)-rentOf(P,a))[0];return{cid:r.id,as:'use',color:col}}}
- const d=H.find(c=>c.key==='draw2');if(d)return{cid:d.id,as:'use'};
- const t=richest(i);for(const k of['debt5','fine3','bday']){const c=H.find(x=>x.key===k);if(c)return{cid:c.id,as:'use',target:t}}
- const st=H.find(c=>c.key==='steal');if(st){for(const j of G.players.map((p,j)=>j).filter(j=>j!==i)){const l=looseLands(G.players[j]).find(x=>P.sets[CARDS[x].color]);if(l!=null)return{cid:st.id,as:'use',target:j,card:l}}}
- const b=H.filter(c=>(c.kind==='money'||(c.kind==='action'&&!['no','half'].includes(c.key)))&&c.value>0).sort((a,b)=>b.value-a.value)[0];if(b)return{cid:b.id,as:'bank'};return null}
-async function botTurn(i){try{await botTurn2(i)}catch(e){console.error(e)}while(busy)await sleep(150);if(G.turn===i&&G.winner==null)await lock(endTurn)}
-async function botTurn2(i){await sleep(1100);for(let n=0;n<6;n++){if(G.winner!=null||G.turn!==i)return;while(busy)await sleep(150);if(G.turn!==i)return;const m=botChoose(i);if(!m||G.moves<=0)break;const e=check(i,m);if(e){break}await lock(async()=>{await play(i,m);sync();if(G.winner==null&&G.turn===i&&G.moves<=0)await endTurn()});await sleep(1300)}
+ const land=H.find(isLand);if(land){const rank=k=>full(P,k)?-1:(P.sets[k]||[]).length;const pref=land.kind==='wild'?land.colors.slice().sort((a,b)=>rank(b)-rank(a))[0]:COLS.slice().sort((a,b)=>rank(b)-rank(a))[0];return{cid:land.id,as:'prop',color:pref}}
+ const os=G.players.map((p,j)=>j).filter(j=>j!==i).sort((a,b)=>fullCount(G.players[b])-fullCount(G.players[a])||sumv(assets(G.players[b]))-sumv(assets(G.players[a]))),lead=os[0],rich=richest(i);
+ const use=(k,x={})=>{const c=H.find(y=>y.key===k&&(!y.colors||y.colors.includes(x.color)));if(!c)return null;const m={cid:c.id,as:'use',...x};return check(i,m)?null:m};
+ const rate=k=>full(P,k)?0:(P.sets[k]||[]).length/SETS[k].size;/* how close I am to finishing a colour */
+ const wish=(l,at)=>{const c=CARDS[l];return c.kind==='wild'?Math.max(...c.colors.map(rate)):c.kind==='joker'?rate(at):rate(c.color)};
+ const want=os.flatMap(j=>looseLands(G.players[j]).map(l=>({j,l,r:wish(l,colorOf(G.players[j],l))}))).sort((a,b)=>b.r-a.r)[0],spare=looseLands(P).sort((a,b)=>wish(a,colorOf(P,a))-wish(b,colorOf(P,b)))[0];
+ const mine=COLS.filter(k=>full(P,k)),rents=COLS.filter(k=>rentOf(P,k)>0).sort((a,b)=>rentOf(P,b)-rentOf(P,a)),dbl=k=>rentOf(P,k)>=3&&G.moves>1&&H.some(c=>c.key==='double');
+ const tries=[()=>{for(const j of os)for(const k of COLS){const m=use('stealSet',{target:j,color:k});if(m)return m}},
+  ()=>{for(const k of mine){const m=use('build5',{color:k})||use('build3',{color:k})||use('camera',{color:k});if(m)return m}},()=>mine.length||looseLands(P).length>3?use('guard'):null,
+  ()=>want&&want.r>0?use('steal',{target:want.j,card:want.l}):null,()=>want&&want.r>.4&&spare!=null&&spare!==want.l&&wish(spare,colorOf(P,spare))<want.r?use('swap',{target:want.j,card:want.l,mine:spare}):null,
+  ()=>G.moves>1&&!P.noRent&&rents.length&&H.some(c=>c.key==='rent2'||c.key==='rentAny')?use('rush'):null,
+  ()=>{if(sumv(assets(G.players[rich])))for(const k of rents){const m=use('rent2',{color:k,dbl:dbl(k)})||use('rentAny',{color:k,target:rich,dbl:dbl(k)});if(m)return m}},
+  ()=>sumv(assets(G.players[rich]))?use('debt5',{target:rich})||use('fine3',{target:rich})||use('loan',{target:rich})||use('bday'):null,()=>os.some(j=>sumv(G.players[j].bank)>=15)?use('elec'):null,()=>use('draw2')||use('luck')||(H.length>3?use('extra2'):null),
+  ()=>G.discard.some(x=>isLand(CARDS[x])||CARDS[x].value>=4)?use('grave'):null,()=>{const l=looseLands(G.players[lead]);return l.length?use('close',{target:lead,card:pickR(l)}):null},
+  ()=>use('jam',{target:lead})||use('nap',{target:lead})||use('guest',{target:lead}),()=>sumv(P.bank)<12?use('bribe'):null,()=>use('give',{target:lead})||use('mix'),()=>H.length>4?use('redraw'):null,()=>looseLands(P).length<3?use('auction'):null];
+ for(const f of tries){const m=f();if(m)return m}
+ /* money always goes to the bank; other cards only while the bank is thin, so cards keep coming back to the pile */
+ const b=H.filter(c=>c.kind==='money'||(c.kind==='action'&&!['no','half','payOther'].includes(c.key)&&sumv(P.bank)<10)).sort((a,b)=>(b.kind==='money')-(a.kind==='money')||a.value-b.value)[0];return b?{cid:b.id,as:'bank'}:null}
+async function botTurn(i){const g=G;try{await botTurn2(i,g)}catch(e){console.error(e)}while(busy)await sleep(150);if(G===g&&G.turn===i&&G.winner==null)await lock(endTurn)}
+async function botTurn2(i,g){await sleep(1100);for(let n=0;n<6;n++){if(G!==g||G.winner!=null||G.turn!==i)return;while(busy)await sleep(150);if(G!==g||G.turn!==i)return;const m=botChoose(i);if(!m||G.moves<=0)break;const e=check(i,m);if(e){break}await lock(async()=>{await play(i,m);sync();if(G.winner==null&&G.turn===i&&G.moves<=0)await endTurn()});await sleep(1300)}
 }
 function timeoutAnswer(i,s){if(!waiters[i]||waiters[i].id!==s.id)return;const P=G.players[i];let a;
  switch(s.k){case'respond':a={c:'accept'};break;case'counter':a='pass';break;case'hadool':a='pass';break;case'pay':a=autoPay(P,s.amt);break;case'pick':a=s.cards.slice().sort((x,y)=>CARDS[x].value-CARDS[y].value)[0];break;case'bid':a=0;break;case'discard':a=s.cards.slice(0,s.n);break;default:a='ok'}
  L(`⏰ ${N(i)} تأخر، واختارت له اللعبة`);answer(i,s.id,a)}
 function botAnswer(i,s){if(!waiters[i]||waiters[i].id!==s.id)return;const P=G.players[i];let a=null;
- switch(s.k){case'respond':if(AUTO){const c=pickR(s.opts);a={c,p:pickR(G.players.map((p,j)=>j).filter(j=>j!==i&&j!==s.from))};break}a={c:s.opts.includes('no')&&(s.amt>=4||!s.amt)?'no':s.opts.includes('half')?'half':'accept'};break;case'counter':a='no';break;case'hadool':a=AUTO&&Math.random()<.5?'use':'pass';break;
-  case'pay':a=autoPay(P,s.amt);break;case'pick':a=s.cards.slice().sort((x,y)=>CARDS[x].value-CARDS[y].value)[0];break;case'bid':a=Math.min(s.max,s.owner===i?1:Math.floor(Math.random()*4));break;
+ switch(s.k){case'respond':if(AUTO){const c=pickR(s.opts);a={c,p:pickR(G.players.map((p,j)=>j).filter(j=>j!==i&&j!==s.from))};break}a={c:s.opts.includes('no')&&(s.amt>=4||!s.amt)?'no':s.opts.includes('half')?'half':s.opts.includes('third')&&s.amt>=3?'third':'accept',p:pickR(G.players.map((p,j)=>j).filter(j=>j!==i&&j!==s.from))};break;case'counter':a='no';break;case'hadool':a=AUTO&&Math.random()<.5?'use':'pass';break;
+  case'pay':a=autoPay(P,s.amt);break;case'pick':{const w=x=>CARDS[x].kind==='joker'?9:CARDS[x].value+(isLand(CARDS[x])?3:0),up=/المقبرة|وحدة/.test(s.title);a=s.cards.slice().sort((x,y)=>up?w(y)-w(x):w(x)-w(y))[0];break}case'bid':a=Math.min(s.max,s.owner===i?1:Math.floor(Math.random()*4));break;
   case'discard':a=s.cards.slice().sort((x,y)=>CARDS[x].value-CARDS[y].value).slice(0,s.n);break;default:a='ok'}
  answer(i,s.id,a)}
 
@@ -478,11 +494,14 @@ function setToken(t){token=t;try{sessionStorage.setItem('kashira-token',t)}catch
 function saveSnap(){if(saveSnap.t||AUTO)return;saveSnap.t=setTimeout(()=>{saveSnap.t=0;if(!isHost||!G||busy||Object.keys(G.prompts||{}).length)return;try{localStorage.setItem('kashira-g',JSON.stringify({t:Date.now(),code:G.code,G}))}catch(e){}},600)}
 function loadSnap(code){try{const o=JSON.parse(localStorage.getItem('kashira-g')||'null');return o&&o.code===code&&Date.now()-o.t<6*3600e3?o.G:null}catch(e){return null}}
 function netBanner(on,t){let b=$('#netb');if(!on){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='netb';document.body.appendChild(b)}b.innerHTML=`<span class="spin"></span>${t||'انقطع الاتصال… نحاول نرجّعك'}`}
-window.addEventListener('pagehide',()=>{try{peer&&peer.destroy()}catch(e){}});
+window.addEventListener('pagehide',()=>{try{peer&&peer.destroy()}catch(e){}});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+/* keep the phone screen on while playing: a sleeping host freezes everyone */
+let wl=null,wlBusy=false;async function keepAwake(){if(wlBusy||document.hidden||!V||!V.started||!navigator.wakeLock||(wl&&!wl.released))return;wlBusy=true;try{wl=await navigator.wakeLock.request('screen')}catch(e){}wlBusy=false}
+document.addEventListener('visibilitychange',keepAwake);
 const PREFIX='kashira-room-';
 const genCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
-function hostRoom(name,resume){isHost=true;const code=resume?resume.code:genCode();if(peer)try{peer.destroy()}catch(e){}peer=new Peer(PREFIX+code,{debug:0});setStatus(resume?'نرجّع الغرفة…':'نجهّز الغرفة…');
- peer.on('open',()=>{if(resume){G=resume.G;G.prompts={};G.players.forEach(p=>{if(!p.bot)p.online=false});myIdx=G.players.findIndex(p=>p.token===token);if(myIdx<0)myIdx=G.players.findIndex(p=>p.host);G.players[myIdx].online=true;netBanner(false);
+function hostRoom(name,resume){joinSeq++;clearTimeout(rejoinT);rejoinUntil=0;if(!resume)netBanner(false);isHost=true;const code=resume?resume.code:genCode();if(peer)try{peer.destroy()}catch(e){}peer=new Peer(PREFIX+code,{debug:0});setStatus(resume?'نرجّع الغرفة…':'نجهّز الغرفة…');
+ let up=false;peer.on('open',()=>{if(up)return;up=true;if(resume){G=resume.G;G.prompts={};G.fxn=(G.fxn||0)+1000;G.ln=(G.ln||(G.last?G.last.n:0))+1000;G.players.forEach(p=>{if(!p.bot)p.online=false});myIdx=G.players.findIndex(p=>p.token===token);if(myIdx<0)myIdx=G.players.findIndex(p=>p.host);G.players[myIdx].online=true;netBanner(false);
    if(G.started){if(!tick.on)tick.on=setInterval(tick,250);tickT=0;if(G.winner==null){L(`↩️ المضيف ${N(myIdx)} رجع`);const P=G.players[G.turn];if(P.bot)setTimeout(()=>botTurn(G.turn),900)}}}
   else{G=newLobby(code);myIdx=addPlayer(name,token);G.players[myIdx].host=true}
   history.replaceState(null,'','#'+code);SESS.set({code,token,role:'host',name});sync()});
@@ -494,15 +513,15 @@ function hostMsg(c,d){if(!d||typeof d!=='object')return;
  if(d.t==='join'){c.tok=String(d.token||'');let j=G.players.findIndex(p=>p.token===c.tok);if(j<0){if(G.started)return c.send({t:'err',m:'اللعبة بدأت'});if(G.players.length>=6)return c.send({t:'err',m:'الغرفة مليانة (6 لاعبين)'});j=addPlayer(String(d.name||'لاعب'),c.tok)}
   if(G.started&&G.winner==null&&!G.players[j].online)L(`↩️ ${N(j)} رجع للعبة`);G.players[j].online=true;conns[j]=c;if(!peerConns.includes(c))peerConns.push(c);sync();return}
  const j=G.players.findIndex(p=>p.token===c.tok);if(j>=0&&conns[j]===c)intent(j,d)}
-function joinRoom(name,code,retry){isHost=false;code=code.toUpperCase().trim();const my=++joinSeq;clearTimeout(rejoinT);if(peer)try{peer.destroy()}catch(e){}peer=new Peer({debug:0});if(!retry)setStatus('ندوّر على الغرفة…');
+function joinRoom(name,code,retry){isHost=false;code=code.toUpperCase().trim();const my=++joinSeq;let to=0;clearTimeout(rejoinT);if(!retry){rejoinUntil=0;netBanner(false)}if(peer)try{peer.destroy()}catch(e){}peer=new Peer({debug:0});if(!retry)setStatus('ندوّر على الغرفة…');
  const again=()=>{if(my!==joinSeq)return;if(!rejoinUntil){setStatus('');return}if(Date.now()>rejoinUntil){rejoinUntil=0;netBanner(false);toast('ما قدرنا نرجع للغرفة. افتح الرابط من جديد');return}netBanner(true);clearTimeout(rejoinT);rejoinT=setTimeout(()=>{if(my===joinSeq)joinRoom(name,code,true)},2500)};
- peer.on('open',()=>{if(my!==joinSeq)return;conn=peer.connect(PREFIX+code,{reliable:true,serialization:'json'});const c=conn;
-  const to=setTimeout(()=>{if(my!==joinSeq)return;if(rejoinUntil)return again();setStatus('');toast('ما لقينا الغرفة. تأكد من الرمز')},rejoinUntil?8000:12000);
+ let up=false;peer.on('open',()=>{if(my!==joinSeq||up)return;up=true;conn=peer.connect(PREFIX+code,{reliable:true,serialization:'json'});const c=conn;
+  to=setTimeout(()=>{if(my!==joinSeq)return;if(rejoinUntil)return again();setStatus('');toast('ما لقينا الغرفة. تأكد من الرمز')},rejoinUntil?8000:12000);
   c.on('open',()=>{clearTimeout(to);c.send({t:'join',name,token});history.replaceState(null,'','#'+code);SESS.set({code,token,role:'client',name})});
-  c.on('data',d=>{if(my!==joinSeq)return;if(d.t==='v'){if(rejoinUntil){const back=!!V;rejoinUntil=0;netBanner(false);if(back)toast('رجعت للعبة ✔')}V=d.v;myIdx=V.me;render()}else if(d.t==='toast')toast(d.m);else if(d.t==='err'){rejoinUntil=0;netBanner(false);setStatus('');toast(d.m)}});
+  c.on('data',d=>{if(my!==joinSeq)return;if(d.t==='v'){if(rejoinUntil){const back=!!V;rejoinUntil=0;netBanner(false);shownPrompt=null;if(back)toast('رجعت للعبة ✔')}V=d.v;myIdx=V.me;render()}else if(d.t==='toast')toast(d.m);else if(d.t==='err'){rejoinUntil=0;netBanner(false);setStatus('');toast(d.m)}});
   c.on('close',()=>{if(my!==joinSeq)return;if(!rejoinUntil)rejoinUntil=Date.now()+180000;again()})});
  peer.on('disconnected',()=>{if(my!==joinSeq)return;setTimeout(()=>{try{if(my===joinSeq&&peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},1000)});
- peer.on('error',e=>{if(my!==joinSeq)return;if(rejoinUntil)return again();setStatus('');toast(e.type==='peer-unavailable'?'ما لقينا الغرفة. تأكد من الرمز':'مشكلة في الاتصال: '+e.type)})}
+ peer.on('error',e=>{if(my!==joinSeq)return;clearTimeout(to);if(rejoinUntil)return again();setStatus('');toast(e.type==='peer-unavailable'?'ما لقينا الغرفة. تأكد من الرمز':'مشكلة في الاتصال: '+e.type)})}
 function send(m){if(isHost)intent(myIdx,m);else if(conn&&conn.open)conn.send(m);else toast('مو متصل')}
 
 /* ================= UI ================= */
@@ -511,7 +530,7 @@ function cardHTML(id,cls='',st='',asCol=null){const c=CARDS[id];let C1,C2,tag,ic
  if(c.kind==='prop'){const s=SETS[c.color];C1=C2=s.c;tag='أرض';icon=s.i;name=c.name;desc=`${s.n} · تكتمل بـ${s.size}`;lad=`<div class="lad">${s.rent.map(r=>`<span>${r}</span>`).join('')}</div>`}
  else if(c.kind==='wild'){const[a,b]=c.colors;C1=SETS[a].c;C2=SETS[b].c;tag='أرض';icon='ti-arrows-left-right';name='أرض بلونين';desc=SETS[a].n+' أو '+SETS[b].n;if(asCol&&SETS[asCol]){C1=C2=SETS[asCol].c;icon=SETS[asCol].i;desc='محسوبة على '+SETS[asCol].n}}
  else if(c.kind==='joker'){C1=C2='#b37d1f';tag='جوكر';icon='ti-sparkles';name='أرض مشتركة';desc='تحسب على أي مجموعة';if(asCol&&SETS[asCol]){C1=C2=SETS[asCol].c;desc='محسوبة على '+SETS[asCol].n}}
- else{C1=c.colors?SETS[c.colors[0]].c:c.color;C2=c.colors?SETS[c.colors[1]].c:c.color;tag=['rent2','rentAny'].includes(c.key)?'إيجار':['build3','build5'].includes(c.key)?'مبنى':REACT.has(c.key)?'رد':'أكشن';icon=c.icon;name=c.name;desc=(c.colors?SETS[c.colors[0]].n+' أو '+SETS[c.colors[1]].n+'. ':'')+c.desc}
+ else{C1=c.colors?SETS[c.colors[0]].c:c.color;C2=c.colors?SETS[c.colors[1]].c:c.color;tag=['rent2','rentAny'].includes(c.key)?'إيجار':['build3','build5'].includes(c.key)?'مبنى':REACT.has(c.key)&&c.key!=='double'?'رد':'أكشن';icon=c.icon;name=c.name;desc=(c.colors?SETS[c.colors[0]].n+' أو '+SETS[c.colors[1]].n+'. ':'')+c.desc}
  return`<div class="card k-${c.kind}${c.colors&&!asCol?' k-wild':''}${asCol&&!c.color?' as':''} ${cls}" data-id="${id}" style="--c:${C1};--c2:${C2};${st}"><div class="art"><i class="ti ${icon}"></i></div><span class="val">${c.value}</span><span class="tag">${tag}</span><div class="nm">${name}</div><div class="ds">${desc}</div>${lad}</div>`}
 function miniHTML(id,col,cls=''){const c=CARDS[id];const s=SETS[col]||{c:'#444'};const two=c.kind==='wild';return`<div class="mini ${cls}" data-id="${id}" style="--c:${two?SETS[c.colors[0]].c:s.c};--c2:${two?SETS[c.colors[1]].c:s.c}"><div class="mb ${two?'split':''}"><i class="ti ${c.kind==='joker'?'ti-sparkles':c.icon||s.i||'ti-cash'}"></i><span>${c.value}</span></div><div class="mn">${c.kind==='money'?c.value+' ريال':c.name}</div></div>`}
 const PCOL=['#f2b134','#4fc3f7','#ff8a50','#ce93d8','#81c784','#ef5350'];
@@ -560,14 +579,14 @@ function renderLobby(){const L=$('#lobby');$('#game').classList.add('hide');L.cl
  <div class="row"><button id="cp" class="ghost">انسخ الرابط</button></div>
  <ul class="plist">${V.players.map((p,i)=>`<li><span>${esc(p.name)}${i===V.me?' (أنت)':''}${p.bot?' 🤖':''}</span><span class="small">${p.online?'متصل':'غير متصل'}</span></li>`).join('')}</ul>
  ${isHost?`<div class="row"><button id="bb" class="ghost">أضف بوت</button><button id="bs">ابدأ اللعب</button></div><p class="small">تحتاج لاعبين على الأقل. اللعبة مصممة لـ4 إلى 6.</p><p class="small">خل صفحتك مفتوحة طول اللعب، لأن جهازك هو اللي يدير اللعبة.</p>`:`<p class="small">بانتظار المضيف يبدأ اللعب…</p>`}</div>`;
- $('#cp').onclick=()=>{navigator.clipboard.writeText(link).then(()=>toast('انسخ الرابط'),()=>toast(link))};
+ $('#cp').onclick=()=>{navigator.clipboard.writeText(link).then(()=>toast('انتسخ الرابط ✔'),()=>toast(link))};
  if(isHost){$('#bb').onclick=()=>{if(G.players.length>=6)return toast('الغرفة مليانة');addPlayer(botNames[G.players.filter(p=>p.bot).length%botNames.length],'bot'+Math.random(),true);sync()};
-  $('#bs').onclick=()=>{if(G.players.length<2)return toast('تحتاج لاعبين على الأقل');startGame()}}}
+  $('#bs').onclick=()=>{const on=G.players.filter(p=>p.bot||p.online);if(on.length<2)return toast('تحتاج لاعبين متصلين على الأقل');G.players=on;startGame()}}}
 
 const scHTML=(id,cls='',col=null)=>`<div class="sc ${cls}" data-id="${id}">${cardHTML(id,'','',col)}</div>`;
 function stacksHTML(p,mine){return COLS.filter(c=>(p.sets[c]||[]).length).map(c=>{const done=full(p,c);
  return`<div class="stack ${done?'done':''}">${p.sets[c].map(id=>scHTML(id,mine&&CARDS[id].kind!=='prop'&&myTurn()?'click':'',c)).join('')}${(p.builds[c]||[]).map(b=>scHTML(b)).join('')}${p.cams[c]!=null?scHTML(p.cams[c]):''}<div class="lbl">${done?'✔ ':''}${p.sets[c].length}/${SETS[c].size}${mine?' · إيجار '+rentOf(p,c):''}</div></div>`}).join('')}
-const flagsOf=(p,me)=>[p.guard!=null?'🛡️ حارس أمن':'',p.noDraw?'زحمة طريق':'',p.noRent?'غفيو':'',p.halfRent?'ضيف ثقيل':'',p.loan?(me?'عليك سلفة 2':'عليه سلفة'):''].filter(Boolean).join(' · ');
+const flagsOf=(p,me)=>[p.guard!=null?'🛡️ حارس أمن':'',p.noDraw?'زحمة طريق':'',p.noRent?'غفيو':'',p.halfRent?'ضيف ثقيل':'',p.loan?(me?'عليك سلفة '+[].concat(p.loan).reduce((s,l)=>s+l.amt,0):'عليه سلفة'):''].filter(Boolean).join(' · ');
 const fullN=p=>COLS.filter(c=>full(p,c)).length;
 const starsOf=p=>{const f=fullN(p),n=V.need||3;return`<span title="مجموعات كاملة: ${f} من ${n} للفوز">${'★'.repeat(Math.min(f,n))}${'☆'.repeat(Math.max(0,n-f))} <small>${f}/${n}</small></span>`};
 const RS='<svg class="rs" viewBox="0 0 1124.14 1256.39" aria-label="ريال"><path d="M699.62,1113.02h0c-20.06,44.48-33.32,92.75-38.4,143.37l424.51-90.24c20.06-44.47,33.31-92.75,38.4-143.37l-424.51,90.24Z"/><path d="M1085.73,895.8c20.06-44.47,33.32-92.75,38.4-143.37l-330.68,70.33v-135.2l292.27-62.11c20.06-44.470,33.32-92.75,38.4-143.37l-330.68,70.27V66.13c-50.67,28.45-95.67,66.32-132.25,110.99v403.35l-132.25,28.11V0c-50.67,28.44-95.670,66.32-132.25,110.99v525.69l-295.91,62.88c-20.06,44.47-33.33,92.75-38.42,143.37l334.33-71.05v170.26l-358.3,76.14c-20.06,44.47-33.32,92.75-38.4,143.37l375.04-79.7c30.53-6.35,56.77-24.4,73.83-49.24l68.78-101.97v-.02c7.14-10.55,11.3-23.27,11.3-36.97v-149.98l132.25-28.11v270.4l424.53-90.28Z"/></svg>';
@@ -584,8 +603,8 @@ function renderGame(){$('#lobby').classList.add('hide');const g=$('#game');g.cla
  const n=V.players.length,opp=[];for(let k=1;k<n;k++)opp.push((V.me+k)%n);
  const L=V.last,anim=L&&L.n!==renderGame.ln&&renderGame.ln!==undefined;renderGame.ln=L?L.n:null;const sideOpen=$('.side.open')!=null;
  const who=x=>x===V.me?'أنت':esc(V.players[x].name);
- const cap=L?(L.as==='bank'?`${who(L.by)} حط في البنك`:L.as==='prop'?`${who(L.by)} حط أرض`:L.to!=null?`${who(L.by)} ➜ ${who(L.to)}`:`${who(L.by)} لعب`):'';
- const H=me.hand||[],mid=(H.length-1)/2;
+ const cap=L?(L.by===V.me&&L.to==null?(L.as==='bank'?'حطيت في البنك':L.as==='prop'?'حطيت أرض':'لعبت'):L.as==='bank'?`${who(L.by)} حط في البنك`:L.as==='prop'?`${who(L.by)} حط أرض`:L.to!=null?`${who(L.by)} ➜ ${who(L.to)}`:`${who(L.by)} لعب`):'';
+ const H=me.hand||[],mid=(H.length-1)/2,logTop=($('.log')||{}).scrollTop||0;
  g.className=logHidden?'nolog':'';
  g.innerHTML=`<div class="main"><div class="top"><span class="status ${myTurn()?'mine':''}">${V.winner!=null?'انتهت الجولة':myTurn()?`دورك <span class="pips">${Array.from({length:Math.max(3,V.moves)},(x,k)=>`<i class="${k<V.moves?'on':''}"></i>`).join('')}</span>`:'دور '+esc(turnP.name)}</span>${wait.length?`<span class="pill">ننتظر: ${wait.join('، ')}</span>`:''}${V.rush?`<span class="pill">ساعة الذروة +${V.rush}</span>`:''}<span class="sp"></span>${V.winner==null&&V.tmax?`<span class="tmr ${myTurn()?'mine':''}" id="tmr" title="وقت الدور"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="fg" cx="18" cy="18" r="15" pathLength="100"/></svg><b></b></span>`:''}<span class="pill">غرفة <b>${esc(V.code)}</b></span><button class="ghost" id="theme" aria-label="الوضع الداكن">${light?'🌙':'☀️'}</button><button class="ghost" id="mute" aria-label="الصوت">${muted?'🔇':'🔊'}</button><button class="ghost" id="logbtn">السجل</button><button class="ghost" id="rules">القوانين</button></div>
  <div class="felt" id="felt"><div class="fz" id="fz">${(()=>{const sl=SLOTS[opp.length]||'',pick=c=>opp.filter((x,j)=>sl[j]===c).map(i=>seatHTML(V.players[i],i)).join('');return`<div class="seats stop">${pick('t')}</div><div class="mid"><div class="seats sside l">${pick('l')}</div>`})()}
@@ -596,7 +615,7 @@ function renderGame(){$('#lobby').classList.add('hide');const g=$('#game');g.cla
  <div class="botrow"><div class="meseat ${myTurn()?'turn':''}" id="meseat">${myTurn()?'<span class="turnb">دورك</span>':''}<div class="who">${avOf(me)}<span>${esc(me.name)} (أنت)</span><span class="stars">${starsOf(me)}</span></div><div class="info"><span class="bankA"><b class="bn" data-p="${V.me}">${sumv(me.bank)}</b>${RS} <span class="small">بالبنك</span></span>${flagsOf(me,true)?`<span>${flagsOf(me,true)}</span>`:''}</div><div class="lands">${stacksHTML(me,true)||'<span class="small">أراضيك تنحط هنا</span>'}</div></div></div></div></div>
  <div class="handbar"><span class="hint">${myTurn()?'اضغط ورقة عشان تلعبها':''}</span><div class="hand ${myTurn()?'':'idle'}" id="hand">${H.map((id,k)=>cardHTML(id,'','--r:'+((k-mid)*3).toFixed(1)+'deg;--y:'+(Math.abs(k-mid)**2*1.4).toFixed(1)+'px')).join('')}</div>${myTurn()?'<button class="endb" id="end">خلّص دورك</button>':''}</div></div>
  <aside class="side ${sideOpen?'open':''}"><h4>وش صار <button class="ghost" id="logx">إخفاء</button></h4><div class="log">${V.log.slice(0,40).map(l=>`<div>${esc(l)}</div>`).join('')}</div></aside>`;
- fitFelt();markIncoming();
+ fitFelt();markIncoming();keepAwake();if(logTop)$('.log').scrollTop=logTop;
  {const prev=renderGame.banks||[],T=performance.now();V.players.forEach((p,k)=>{const now=sumv(p.bank),was=prev[k];if(was!=null&&was!==now){const cur=bankAnim[k]?bankVal(bankAnim[k],T):was;bankAnim[k]={a:cur,b:now,t0:T+Math.min(4000,500+(fxQ.length+(fxBusy?1:0))*1000)}}});renderGame.banks=V.players.map(p=>sumv(p.bank));bankTick()}
  {const prevH=renderGame.hand||[],H2=me.hand||[],T=performance.now();let n=0;if(renderGame.hand)H2.forEach(id=>{if(!prevH.includes(id))drawnAt[id]=T+350+n++*120});renderGame.hand=H2.slice();
   for(const id in drawnAt){if(T-drawnAt[id]>800){delete drawnAt[id];continue}const el=document.querySelector(`#hand .card[data-id="${id}"]`);if(el){el.classList.add('drawn');el.style.animationDelay=((drawnAt[id]-T)/1000).toFixed(3)+'s'}}}
@@ -611,8 +630,8 @@ function renderGame(){$('#lobby').classList.add('hide');const g=$('#game');g.cla
  $('#theme').onclick=()=>{light=!light;try{localStorage.setItem('kashira-theme',light?'light':'dark')}catch(e){}document.documentElement.classList.toggle('dark',!light);render()};
  $('#mute').onclick=()=>{muted=!muted;try{localStorage.setItem('kashira-mute',muted?'1':'0')}catch(e){}if(!muted)snd('coin');render()};
  renderPrompt();
- if(V.winner!=null){if(renderGame.won!==V.winner){renderGame.won=V.winner;confetti();snd('win')}showWin()}else renderGame.won=null;
- if(V.turn!==renderGame.pt){renderGame.pt=V.turn;if(myTurn()){splash('دورك!');snd('turn')}}
+ if(V.winner!=null){if(renderGame.won!==V.winner){renderGame.won=V.winner;confetti();snd('win')}choose.cur=null;showWin()}else{if(renderGame.won!=null){const ov=$('#pick');ov.classList.add('hide');ov.innerHTML=''}renderGame.won=null}
+ if(V.turn!==renderGame.pt){if(renderGame.pt===V.me&&choose.cur){choose.cur(null);toast('خلص دورك')}renderGame.pt=V.turn;if(myTurn()){splash('دورك!');snd('turn')}}
  tmrAt=Date.now();tmrDraw();
  const fulls=V.players.map(fullN);if(renderGame.fulls&&renderGame.fulls.length===fulls.length)fulls.forEach((f,k)=>{if(f>renderGame.fulls[k])setTimeout(()=>celebrate(k),900)});renderGame.fulls=fulls;
  queueFx(V.fx)}
@@ -637,7 +656,7 @@ function celebrate(k){const root=k===V.me?$('#meseat'):document.querySelector(`.
 function shake(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),700)}
 /* ===== animations ===== */
 const incoming=new Set(),pendingLn=new Set();let fxSeen=null;const fxQ=[];let fxBusy=false;
-function queueFx(list){list=list||[];if(fxSeen===null){fxSeen=list.length?list[list.length-1].n:0;return}for(const e of list)if(e.n>fxSeen){fxSeen=e.n;if(!document.hidden){fxQ.push(e);if(e.t==='play'&&e.ln!=null)pendingLn.add(e.ln);if(e.t==='land'||(e.t==='move'&&e.to!=='disc'))incoming.add(e.cid)}}if(document.hidden){fxQ.length=0;incoming.clear();pendingLn.clear();return}markIncoming();if(fxQ.length>60)fxQ.splice(0,fxQ.length-60).forEach(x=>{incoming.delete(x.cid);pendingLn.delete(x.ln)});runFx()}
+function queueFx(list){list=list||[];if(fxSeen===null){fxSeen=list.length?list[list.length-1].n:0;return}for(const e of list)if(e.n>fxSeen){fxSeen=e.n;if(!document.hidden){fxQ.push(e);if(e.t==='play'&&e.ln!=null)pendingLn.add(e.ln);if(e.t==='land'||(e.t==='move'&&e.to!=='disc')||(e.t==='pay'&&e.land&&e.to!=null))incoming.add(e.cid)}}if(document.hidden){fxQ.length=0;incoming.clear();pendingLn.clear();return}markIncoming();if(fxQ.length>60)fxQ.splice(0,fxQ.length-60).forEach(x=>{incoming.delete(x.cid);pendingLn.delete(x.ln)});runFx()}
 async function runFx(){if(fxBusy)return;fxBusy=true;while(fxQ.length){if(document.hidden){fxQ.length=0;incoming.clear();pendingLn.clear();break}const e=fxQ.shift();try{await doFx(e)}catch(err){}}fxBusy=false;setTimeout(()=>{if(!fxBusy&&!fxQ.length&&incoming.size){incoming.clear();opened.clear();document.querySelectorAll('.incoming,.shut').forEach(x=>x.classList.remove('incoming','shut'))}if(!fxBusy&&!fxQ.length&&pendingLn.size){pendingLn.clear();render()}},1800)}
 const wait2=ms=>new Promise(r=>setTimeout(r,ms));
 function anchor(who,part){if(who==='deck')return $('#deck');if(who==='disc'||who==null)return $('#disc');if(who==='center')return $('#played');
@@ -679,8 +698,8 @@ async function doFx(e){const back='<div class="flyback"></div>';
   case'bank':await holdCenter();{const f=fly(cardHTML(e.cid),anchor('center'),anchor(e.to,'bank'),{s0:1,s1:.3,fadeIn:false});depart();await f;snd('coin')}break;
   case'land':{openSlot(e.cid);const t0=Date.now();await holdCenter();const w=480-(Date.now()-t0);if(w>0)await wait2(w)}{const f=fly(cardHTML(e.cid),anchor('center'),landEl(e.to,e.cid),{s0:1,s1:.42,fit:true,id:e.cid,fadeIn:false});depart();await f;snd('place')}break;
   case'disc':if(e.wait)await wait2(e.wait);await holdCenter();{const f=fly(cardHTML(e.cid),anchor('center'),anchor('disc'),{s0:1,s1:.55,fadeIn:false});depart();await wait2(500)}break;
-  case'pay':{if(e.from!=null&&Date.now()-(lastHurt[e.from]||0)>2500){lastHurt[e.from]=Date.now();shake(anchor(e.from),'hurt')}if(e.from!=null)plus(anchor(e.from,'bank'),'-'+CARDS[e.cid].value,'neg');snd('flip');
-   const f=fly(cardHTML(e.cid),anchor(e.from,e.src),e.to==null?anchor('disc'):anchor(e.to,e.land?'lands':'bank'),{s0:.45,s1:.45});f.then(()=>{if(e.to!=null){snd('coin');plus(anchor(e.to,'bank'),'+'+CARDS[e.cid].value)}});await wait2(550)}break;
+  case'pay':{if(e.from!=null&&Date.now()-(lastHurt[e.from]||0)>2500){lastHurt[e.from]=Date.now();shake(anchor(e.from),'hurt')}if(e.from!=null)plus(anchor(e.from,'bank'),'-'+CARDS[e.cid].value,'neg');snd('flip');const ld=e.land&&e.to!=null;if(ld){openSlot(e.cid);await wait2(480)}
+   const f=fly(cardHTML(e.cid),anchor(e.from,e.src),e.to==null?anchor('disc'):ld?landEl(e.to,e.cid):anchor(e.to,'bank'),{s0:.45,s1:.45,fit:!!ld,id:ld?e.cid:null});f.then(()=>{if(e.to!=null){snd(ld?'place':'coin');plus(anchor(e.to,ld?'lands':'bank'),'+'+CARDS[e.cid].value)}});await wait2(550)}break;
   case'move':snd('steal');if(e.from!=null&&e.from!=='disc')shake(anchor(e.from),'shake');if(e.to!=='disc'){openSlot(e.cid);await wait2(480)}await fly(cardHTML(e.cid),anchor(e.from,'lands'),e.to==='disc'?anchor('disc'):landEl(e.to,e.cid),{s0:.5,s1:.5,fit:true,id:e.to==='disc'?null:e.cid});if(e.to!=='disc')snd('place');break;
   case'take':await fly(cardHTML(e.cid),anchor('disc'),anchor(e.to,'hand'),{s0:.55,s1:.6});break;
   case'pass':fly(back,anchor(e.from,'hand'),e.to==='disc'?anchor('disc'):anchor(e.to,'hand'),{s0:.9,s1:.9});await wait2(300);break;
@@ -691,16 +710,16 @@ function render(){if(!V||!V.started)return renderLobby();renderGame()}
 /* choose modal */
 function choose(title,opts,o={}){return new Promise(res=>{const ov=$('#pick');ov.classList.remove('hide');
  ov.innerHTML=`<div class="box"><h2>${title}</h2>${o.text?`<p>${o.text}</p>`:''}${o.card!=null?`<div class="grid">${cardHTML(o.card)}</div>`:''}${o.cards?`<div class="grid">${opts.map((x,k)=>`<div data-k="${k}">${x.html}</div>`).join('')}</div>`:`<div class="opts">${opts.map((x,k)=>`<button data-k="${k}" ${x.ghost?'class="ghost"':''} ${x.style?`style="${x.style}"`:''}>${x.label}${x.sub?`<small>${x.sub}</small>`:''}</button>`).join('')}</div>`}<div class="opts"><button class="ghost" id="cx">رجوع</button></div></div>`;
- const done=v=>{ov.classList.add('hide');ov.innerHTML='';res(v)};
+ const done=v=>{choose.cur=null;ov.classList.add('hide');ov.innerHTML='';res(v)};choose.cur=done;
  ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>done(opts[+b.dataset.k].value));$('#cx').onclick=()=>done(null)})}
 const others=()=>V.players.map((p,i)=>i).filter(i=>i!==V.me);
 const pickPlayer=(title,f=()=>true)=>{const l=others().filter(f);if(!l.length){toast('ما فيه لاعب يناسب');return Promise.resolve(null)}return choose(title,l.map(i=>({label:esc(V.players[i].name),value:i})))};
-const pickLand=(title,ids)=>{if(!ids.length){toast('ما فيه أراضي تناسب');return Promise.resolve(null)}return choose(title,ids.map(id=>({html:cardHTML(id),value:id})),{cards:1})};
+const pickLand=(title,ids)=>{if(!ids.length){toast('ما فيه أراضي تناسب');return Promise.resolve(null)}return choose(title,ids.map(id=>({html:cardHTML(id,'','',V.players.map(p=>colorOf(p,id)).find(Boolean)),value:id})),{cards:1})};
 const loose=P=>COLS.filter(c=>!full(P,c)).flatMap(c=>P.sets[c]||[]);
 async function handClick(id){const c=CARDS[id];
  if(!myTurn()||V.waiting.length){choose(c.name,[],{card:id,text:myTurn()?'استنى لين يخلصون':'مو دورك'});return}
  const opts=[];if(c.kind==='money')opts.push({label:'حطها في البنك',value:'bank'});else if(isLand(c))opts.push({label:'حطها في أراضيك',value:'prop'});else{if(!REACT.has(c.key))opts.push({label:'استخدمها',value:'use'});opts.push({label:`حطها في البنك (${c.value})`,value:'bank',ghost:!REACT.has(c.key)})}
- const how=await choose(c.name,opts,{card:id,text:REACT.has(c.key)?'هذي ورقة رد، تنلعب تلقائي لما أحد يلعب عليك':''});if(how==null)return;const m={t:'play',cid:id,as:how};
+ const how=await choose(c.name,opts,{card:id,text:c.key==='double'?'تنلعب مع ورقة إيجار: العب الإيجار، وبتسألك اللعبة إذا تبي تضاعفه':REACT.has(c.key)?'هذي ورقة رد، تطلع لك تلقائي لما أحد يلعب عليك':''});if(how==null)return;const m={t:'play',cid:id,as:how};
  if(how==='prop'){if(c.kind==='wild'||c.kind==='joker'){m.color=await choose('على أي لون تحطها؟',colorOpts(c.kind==='wild'?c.colors:COLS),{card:id,text:'اختر اللون. إذا عندك أراضي من نفس اللون تنضم لهم'});if(!m.color)return}}
  if(how==='use'&&!(await params(c,m)))return;send(m)}
 async function params(c,m){const me=meP(),k=c.key;const mine=COLS.filter(x=>rentOf(me,x)>0);
@@ -749,11 +768,11 @@ function statsHTML(){const S=V.stats||{},ps=V.players,g=(i,k)=>(S[i]&&S[i][k])||
  const mins=V.t0?Math.max(1,Math.round(((V.t1||Date.now())-V.t0)/60000)):0,ord=ps.map((p,i)=>i).sort((a,b)=>(b===V.winner)-(a===V.winner)||fullN(ps[b])-fullN(ps[a]));
  return`${aw?`<div class="awards">${aw}</div>`:''}<table class="stt"><tr><th></th><th>مجموعات</th><th>لعب</th><th>أخذ أراضي</th><th>قبض</th><th>دفع</th></tr>${ord.map(i=>`<tr class="${i===V.winner?'w':''}${i===V.me?' me':''}"><td>${i===V.winner?'🏆 ':''}${esc(ps[i].name)}</td><td>${fullN(ps[i])}</td><td>${g(i,'played')}</td><td>${g(i,'took')}</td><td>${g(i,'got')}${RS}</td><td>${g(i,'paid')}${RS}</td></tr>`).join('')}</table><p class="small">${V.tn||0} دور${mins?` · ${mins} دقيقة`:''}</p>`}
 function showWin(){const ov=$('#pick');ov.classList.remove('hide');const w=V.players[V.winner];const html=`<div class="box win" style="text-align:center"><h2>🏆 ${esc(w.name)} فاز!</h2><p>${V.winner===V.me?`مبروك، كمّلت ${V.need||3} مجموعات`:`كمّل ${V.need||3} مجموعات قبلكم`}</p>${statsHTML()}${isHost?'<div class="opts"><button id="again">جولة جديدة</button></div>':''}</div>`;if(ov.dataset.h!==html||!ov.querySelector('.win')){ov.innerHTML=html;ov.dataset.h=html}
- const a=$('#again');if(a&&AUTO&&!showWin.t){window.__games=(window.__games||0)+1;showWin.t=setTimeout(()=>{showWin.t=0;a.click()},300)}if(a)a.onclick=()=>{const ps=G.players.map(p=>({...p,hand:[],bank:[],sets:{},builds:{},cams:{},guard:null,noDraw:false,noRent:false,halfRent:false,loan:null}));G=Object.assign(newLobby(G.code),{players:ps});ov.classList.add('hide');startGame()}}
+ const a=$('#again');if(a&&AUTO&&!showWin.t){window.__games=(window.__games||0)+1;showWin.t=setTimeout(()=>{showWin.t=0;a.click()},300)}if(a)a.onclick=async()=>{a.disabled=true;while(busy)await sleep(100);if(!G||G.winner==null)return;const ps=G.players.map(p=>({...p,hand:[],bank:[],sets:{},builds:{},cams:{},guard:null,noDraw:false,noRent:false,halfRent:false,loan:null}));G=Object.assign(newLobby(G.code),{players:ps,fxn:G.fxn,ln:G.ln||0});ov.classList.add('hide');ov.innerHTML='';startGame()}}
 function showRules(){const ov=$('#pick');ov.classList.remove('hide');const seen=new Set();const uniq=CARDS.filter(c=>{const k=c.kind+(c.key||c.color||c.value)+(c.colors||'');if(seen.has(k))return false;seen.add(k);return true});
  ov.innerHTML=`<div class="box rules"><h2>القوانين</h2>
  <p><b>الهدف:</b> أول واحد يكمّل العدد المطلوب من مجموعات الأراضي بألوان مختلفة يفوز: 6 لاعبين = 3 مجموعات، 5 = 4، 4 = 5، 3 = 6، لاعبين = 7.</p><p><b>الوقت:</b> كل دور 30 ثانية. إذا خلص الوقت ينتهي دورك تلقائياً.</p><p><b>اليد:</b> الحد 8 أوراق. إذا خلص دورك ومعك أكثر، تحترق أوراق عشوائية لين يبقى معك 8.</p>
- <p><b>دورك:</b> تسحب ورقتين (أو 5 إذا يدك فاضية)، وتلعب لين 3 حركات: تحط فلوس أو أكشن في البنك، أو تحط أرض، أو تستخدم أكشن. بعدها ترمي لين يصير بيدك 7.</p>
+ <p><b>دورك:</b> تسحب ورقتين (أو 5 إذا يدك فاضية)، وتلعب لحد 3 حركات: تحط فلوس أو أكشن في البنك، أو تحط أرض، أو تستخدم أكشن. </p>
  <p><b>الدفع:</b> تدفع من البنك أو الأراضي، وما فيه باقي. إذا ما عندك يكفي تدفع اللي عندك.</p>
  <p><b>أوراق الرد</b> (ما يمشي، رد الجميل، انت ادفع!، هدّول اللعب) تطلع لك تلقائي لما أحد يلعب عليك.</p>
  <p><b>الأراضي بلونين والجوكر:</b> تقدر تنقلها بين المجموعات في دورك بضغطة، وما تحسب حركة.</p>
